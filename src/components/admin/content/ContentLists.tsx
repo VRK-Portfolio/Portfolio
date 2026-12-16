@@ -14,15 +14,15 @@ import { formatDate, htmlToPlainText, truncateText } from "@/libs/utils";
 
 type ListProps = { modalOpen: (id?: string) => void };
 
-function ContentPage({ title, description, action, onAdd, isLoading, error, empty, children, onRetry, isRetrying }: {
-    title: string; description: string; action: string; onAdd: () => void;
+function ContentPage({ title, description, action, onAdd, actionHref, isLoading, error, empty, children, onRetry, isRetrying }: {
+    title: string; description: string; action: string; onAdd?: () => void; actionHref?: string;
     isLoading: boolean; error?: string; empty: boolean; children: ReactNode; onRetry?: () => void; isRetrying?: boolean;
 }) {
     return (
         <section className="admin-content-page">
             <header className="admin-page-heading">
                 <div><p className="admin-eyebrow">Content management</p><h1>{title}</h1><p>{description}</p></div>
-                <Button variant="primary" onClick={onAdd}><Plus size={16} aria-hidden />{action}</Button>
+                {actionHref ? <Link href={actionHref} className="button button--primary"><Plus size={16} aria-hidden />{action}</Link> : <Button variant="primary" onClick={onAdd}><Plus size={16} aria-hidden />{action}</Button>}
             </header>
             {isLoading ? (
                 <div role="status" aria-label={`Loading ${title.toLowerCase()}`} className="admin-content-grid">
@@ -36,14 +36,14 @@ function ContentPage({ title, description, action, onAdd, isLoading, error, empt
     );
 }
 
-function Actions({ id, onEdit, onDelete, isDeleting, blog = false }: {
-    id?: string; onEdit: (id?: string) => void; onDelete: (id: string) => void; isDeleting?: boolean; blog?: boolean;
+function Actions({ id, onEdit, onDelete, isDeleting }: {
+    id?: string; onEdit: (id?: string) => void; onDelete: (id: string) => void; isDeleting?: boolean;
 }) {
     return (
         <Card.Footer>
-            <Button variant="secondary" size="small" disabled={!id} onClick={() => onEdit(id)}>{blog ? "Edit Blog" : "Edit"}</Button>
+            <Button variant="secondary" size="small" disabled={!id} onClick={() => onEdit(id)}>Edit</Button>
             <Button variant="danger" outline size="small" disabled={!id || isDeleting} onClick={() => { if (id) onDelete(id); }}>
-                {isDeleting ? "Deleting..." : blog ? "Delete Blog" : "Delete"}
+                {isDeleting ? "Deleting..." : "Delete"}
             </Button>
         </Card.Footer>
     );
@@ -123,12 +123,12 @@ export function ExperienceList({ modalOpen }: ListProps) {
     );
 }
 
-export function BlogsList({ modalOpen, onDelete, isDeleting, deletingId, deleteError }: ListProps & {
+export function BlogsList({ onDelete, isDeleting, deletingId, deleteError }: {
     onDelete: (id: string) => void; isDeleting: boolean; deletingId?: string; deleteError?: string;
 }) {
     const { blogs, isLoading, isError, error } = useBlogListing(undefined, true);
     return (
-        <ContentPage title="Blog articles" description="Create thoughtful content and manage your drafts and published articles." action="New Blog" onAdd={() => modalOpen()}
+        <ContentPage title="Blog articles" description="Create thoughtful content and manage your drafts and published articles." action="New Blog" actionHref="/admin/blogs/new"
             isLoading={isLoading} error={isError ? error?.message || "Failed to load blogs." : undefined} empty={!blogs?.length}>
             {deleteError && <p role="alert" className="admin-feedback admin-feedback--error">{deleteError}</p>}
             <ul className="admin-content-grid">
@@ -142,7 +142,10 @@ export function BlogsList({ modalOpen, onDelete, isDeleting, deletingId, deleteE
                             <div className="admin-tags">{blog.skills?.map(skill => <Badge key={skill._id}>{skill.name}</Badge>)}</div>
                             {blog.status === "published" && <Link className="admin-text-link" href={`/blogs/${blog.slug}`} target="_blank" rel="noopener noreferrer">View article<span className="sr-only">: {blog.title}</span><ExternalLink size={14} /></Link>}
                         </Card.Body>
-                        <Actions id={blog._id} onEdit={modalOpen} onDelete={onDelete} isDeleting={isDeleting} blog />
+                        <Card.Footer>
+                            {blog._id && <Link href={`/admin/blogs/${blog._id}/edit`} className="button button--secondary button--sm">Edit Blog</Link>}
+                            <Button variant="danger" outline size="small" disabled={!blog._id || isDeleting} onClick={() => { if (blog._id) onDelete(blog._id); }}>{isDeleting ? "Deleting..." : "Delete Blog"}</Button>
+                        </Card.Footer>
                         {isDeleting && deletingId === blog._id && <span className="sr-only" role="status">Deleting {blog.title}</span>}
                     </Card>
                 </li>)}

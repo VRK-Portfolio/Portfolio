@@ -25,6 +25,15 @@ describe("Admin workspace shell", () => {
         expect(mobileNav.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
     });
 
+    test("keeps article navigation active and breadcrumbs linked in the writing studio", () => {
+        navigation.pathname = "/admin/blogs/new";
+        render(<AdminShell><h1>Writing studio</h1></AdminShell>);
+        const breadcrumb = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
+        expect(breadcrumb.getByRole("link", { name: "Blog articles" })).toHaveAttribute("href", "/admin/blogs");
+        expect(breadcrumb.getByText("New article")).toHaveAttribute("aria-current", "page");
+        expect(within(screen.getByRole("navigation", { name: "Mobile navigation" })).getByRole("link", { name: "Articles" })).toHaveAttribute("aria-current", "page");
+    });
+
     test("makes the remaining editors available from the keyboard-accessible More menu", async () => {
         navigation.pathname = "/admin/certifications";
         const user = userEvent.setup();

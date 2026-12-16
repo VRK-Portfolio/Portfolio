@@ -7,10 +7,16 @@ import { ExpertiseOverview } from "@/components/site/portfolio/PortfolioSections
 const HomePage = () => {
     return (
         <>
-            <div className="home-page studio-shell">
-                <BasicInfoBanner />
-                <ExpertiseOverview />
-                <RecentBlogsComponent title="Technical writing." maxCount={3} className="studio-writing studio-section" />
+            <div className="home-page">
+                <div className="studio-hero-backdrop">
+                    <div className="studio-shell">
+                        <BasicInfoBanner />
+                    </div>
+                </div>
+                <div className="studio-shell">
+                    <ExpertiseOverview />
+                    <RecentBlogsComponent title="Technical writing." maxCount={3} className="studio-writing studio-section" />
+                </div>
             </div>
         </>
     )

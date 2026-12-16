@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Input } from "@/components/admin/ui/AdminUI";
+import { Button, Card, Fieldset, Form, Input, Select, Switch } from "@/components/admin/ui/AdminUI";
 import { CHAT_PROVIDER_LABELS, ChatConfigSchema, ChatSettingsResponseSchema, type ChatProvider, type ChatSettingsView } from "@/@types/ChatSettings.types";
 import "@/block/ui/input/input.css";
 
@@ -55,21 +55,18 @@ function SettingsForm({ initial }: { initial: ChatSettingsView }) {
     }
 
     return (
-        <form onSubmit={save} className="space-y-6">
+        <Form onSubmit={save} className="space-y-6">
             <p>Configure the portfolio assistant. Choose a tool-calling model; all existing database-grounding rules stay enabled.</p>
-            <fieldset disabled={isSaving} className="space-y-5">
-                <div className="cmp-input">
-                    <label className="cmp-input__label" htmlFor="chat-provider">LLM provider</label>
-                    <select id="chat-provider" className="cmp-input__field" value={config.provider} onChange={event => {
-                        const provider = providers.find(item => item.value === event.target.value);
-                        if (!provider) return;
-                        setConfig({ ...config, provider: provider.value, model: provider.model });
+            <Fieldset disabled={isSaving} className="space-y-5">
+                    <Select id="chat-provider" name="provider" label="LLM provider" value={config.provider} disabled={isSaving}
+                    options={providers.map(provider => ({ value: provider.value, label: CHAT_PROVIDER_LABELS[provider.value] }))}
+                    onChange={value => {
+                        const model = providers.find(provider => provider.value === value)?.model;
+                        if (!model) { setError("Select a supported LLM provider."); return; }
+                        setConfig({ ...config, provider: value, model });
                         setApiKey("");
                         setNotice("");
-                    }}>
-                        {providers.map(provider => <option key={provider.value} value={provider.value}>{CHAT_PROVIDER_LABELS[provider.value]}</option>)}
-                    </select>
-                </div>
+                    }} />
                 <Input id="chat-model" label="Model ID" required maxLength={150} value={config.model}
                     onChange={event => setConfig({ ...config, model: event.target.value })} />
                 {config.provider !== "ollama" ? (
@@ -94,19 +91,20 @@ function SettingsForm({ initial }: { initial: ChatSettingsView }) {
                 <div className="space-y-2">
                     <h2 className="font-semibold">Chat button visibility</h2>
                     <p>The floating and footer chat button is currently {config.chatEnabled ? "shown" : "hidden"} in this configuration.</p>
-                    <Button type="button" variant="secondary" aria-pressed={config.chatEnabled}
-                        onClick={() => { setConfig({ ...config, chatEnabled: !config.chatEnabled }); setNotice(""); }}>
-                        {config.chatEnabled ? "Hide chat button" : "Show chat button"}
-                    </Button>
+                    <Switch name="chatEnabled" isSelected={config.chatEnabled} isDisabled={isSaving}
+                        onChange={chatEnabled => { setConfig({ ...config, chatEnabled }); setNotice(""); }}>
+                        <Switch.Control><Switch.Thumb /></Switch.Control>
+                        <Switch.Content>Show chat button</Switch.Content>
+                    </Switch>
                     <p className="text-sm">Save to apply site-wide. Hiding also disables the chat API.</p>
                 </div>
                 <div className="admin-form-actions">
                     <Button type="submit" variant="primary" disabled={isSaving}>{isSaving ? "Saving..." : "Save chat settings"}</Button>
                 </div>
-            </fieldset>
+            </Fieldset>
             {error && <p role="alert">{error}</p>}
             {notice && <p role="status">{notice}</p>}
-        </form>
+        </Form>
     );
 }
 

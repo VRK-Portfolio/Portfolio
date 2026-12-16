@@ -5,6 +5,7 @@ import { BlogListingType, BlogWriteSchema } from "@/@types/Blogs.types";
 import { mockDialogMethods } from "@/tests/dialog";
 import { renderWithQueryClient } from "@/tests/tan-query";
 import BlogListingScreen from "../BlogListingScreen";
+import AddEditBlogs from "@/components/admin/blogs/AddEditBlogs";
 
 vi.mock("@/hooks/useSkills", () => ({
     useSkills: () => ({ skills: [], isSkillsLoading: false, isSkillsError: false }),
@@ -61,7 +62,6 @@ describe("Admin blog CRUD workflows", () => {
 
     const fillNewBlog = async () => {
         const user = userEvent.setup();
-        await user.click(await screen.findByRole("button", { name: "New Blog" }));
         await user.type(screen.getByRole("textbox", { name: "Title" }), "First blog");
         await user.type(screen.getByRole("textbox", { name: "Category" }), "Frontend");
         await user.type(screen.getByRole("textbox", { name: "Blog content" }), "<p>Original rich content</p>");
@@ -69,23 +69,30 @@ describe("Admin blog CRUD workflows", () => {
     };
 
     test("creates, preloads, updates and deletes a blog with automatic listing refreshes", async () => {
-        renderWithQueryClient(<BlogListingScreen />);
+        const onClose = vi.fn();
+        const { rerender } = renderWithQueryClient(<AddEditBlogs onClose={onClose} />);
         const user = await fillNewBlog();
         await user.upload(screen.getByLabelText("Cover image"), new File(["cover data"], "cover.png", { type: "image/png" }));
         await screen.findByRole("img", { name: "Blog cover preview" });
-        await user.click(screen.getByRole("button", { name: "Add Blog" }));
+        await user.click(screen.getByRole("button", { name: "Save Draft" }));
+        await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+        rerender(<BlogListingScreen />);
         await screen.findByRole("heading", { name: "First blog", level: 2 });
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         expect(screen.getByText("Original rich content")).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Edit Blog" }));
-        expect(screen.getByRole("heading", { name: "Edit Blog" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Edit Blog" })).toHaveAttribute("href", `/admin/blogs/${id}/edit`);
+        rerender(<AddEditBlogs blogId={id} onClose={onClose} />);
+        expect(screen.getByRole("heading", { name: "Make a good story even better." })).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Blog content" })).toHaveValue("<p>Original rich content</p>");
         await user.clear(screen.getByRole("textbox", { name: "Title" }));
         await user.type(screen.getByRole("textbox", { name: "Title" }), "Updated blog");
         fireEvent.change(screen.getByRole("textbox", { name: "Blog content" }), { target: { value: "<p>Changed <strong>content</strong></p>" } });
-        await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "published");
+        await user.click(screen.getByRole("button", { name: /Status$/ }));
+        await user.click(screen.getByRole("option", { name: "Published" }));
         await user.click(screen.getByRole("button", { name: "Update Blog" }));
+        await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+        rerender(<BlogListingScreen />);
         await screen.findByRole("heading", { name: "Updated blog", level: 2 });
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         expect(remote[0]).toMatchObject({
@@ -115,11 +122,11 @@ describe("Admin blog CRUD workflows", () => {
 
     test("preserves the form and content when saving fails", async () => {
         failCreate = true;
-        renderWithQueryClient(<BlogListingScreen />);
+        renderWithQueryClient(<AddEditBlogs onClose={vi.fn()} />);
         const user = await fillNewBlog();
-        await user.click(screen.getByRole("button", { name: "Add Blog" }));
+        await user.click(screen.getByRole("button", { name: "Save Draft" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Save unavailable");
-        expect(screen.getByRole("dialog")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Blog content" })).toHaveValue("<p>Original rich content</p>");
         expect(remote).toEqual([]);
     });
@@ -129,6 +136,8 @@ describe("Admin blog CRUD workflows", () => {
         const { queryClient } = renderWithQueryClient(<BlogListingScreen />);
         queryClient.setQueryData(["blogListing", "admin"], []);
         expect(await screen.findByRole("heading", { name: "Private draft" })).toBeVisible();
+        expect(screen.getByRole("link", { name: "New Blog" })).toHaveAttribute("href", "/admin/blogs/new");
+        expect(screen.getByRole("link", { name: "Edit Blog" })).toHaveAttribute("href", `/admin/blogs/${id}/edit`);
         expect(queryClient.getQueryData(["blogListing", "admin"])).toEqual([]);
         expect(fetchMock).toHaveBeenCalledWith("/api/blogs?scope=admin", expect.objectContaining({ cache: "no-store" }));
     });

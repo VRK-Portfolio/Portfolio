@@ -32,7 +32,8 @@ const moreLinks = [
 
 export default function AdminShell({ children }: { children: ReactNode }) {
     const pathname = usePathname();
-    const title = pageTitles[pathname?.split("/").at(-1) ?? ""] ?? "Workspace";
+    const isBlogEditor = pathname?.startsWith("/admin/blogs/") ?? false;
+    const title = isBlogEditor ? pathname?.endsWith("/new") ? "New article" : "Edit article" : pageTitles[pathname?.split("/").at(-1) ?? ""] ?? "Workspace";
     return (
         <div className="admin-shell">
             <header className="admin-topbar">
@@ -51,14 +52,14 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 <Sidebar />
                 <div className="admin-workspace">
                     <main id="admin-main" className="admin-main">
-                        <nav aria-label="Breadcrumb" className="admin-breadcrumb"><Link href="/admin/dashboard">Workspace</Link><ChevronRight size={12} aria-hidden /><span aria-current="page">{title}</span></nav>
+                        <nav aria-label="Breadcrumb" className="admin-breadcrumb"><Link href="/admin/dashboard">Workspace</Link><ChevronRight size={12} aria-hidden />{isBlogEditor && <><Link href="/admin/blogs">Blog articles</Link><ChevronRight size={12} aria-hidden /></>}<span aria-current="page">{title}</span></nav>
                         {children}
                     </main>
                     <footer className="admin-workspace-footer"><span>Portfolio administration</span><Link href="/" target="_blank" rel="noopener noreferrer">Open public site<ExternalLink size={12} aria-hidden /></Link></footer>
                 </div>
             </div>
             <nav className="admin-mobile-nav" aria-label="Mobile navigation">
-                {mobileLinks.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
+                {mobileLinks.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href || pathname?.startsWith(`${item.href}/`) ? "page" : undefined}>
                     <span className="admin-mobile-nav-icon"><item.icon size={20} aria-hidden /></span>{item.label}
                 </Link>)}
                 <Dropdown>

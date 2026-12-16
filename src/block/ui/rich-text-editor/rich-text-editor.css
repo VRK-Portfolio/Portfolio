@@ -19,48 +19,29 @@
             @apply dark:border-gray-600;
         }
 
-        button, select {
+        .rich-text-editor__toolbar .button, .select__trigger {
             @apply h-9 rounded-md px-2;
             @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500;
             @apply disabled:cursor-not-allowed disabled:opacity-40;
         }
 
-        button {
+        .rich-text-editor__toolbar .button {
             @apply flex w-9 items-center justify-center;
             @apply enabled:hover:bg-gray-200 dark:enabled:hover:bg-gray-700;
         }
 
-        button[aria-pressed="true"] {
+        .button[aria-pressed="true"] {
             @apply bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300;
         }
 
-        select {
+        .admin-select {
+            @apply w-auto min-w-32 max-w-full;
+        }
+
+        .select__trigger {
             @apply max-w-full border border-gray-300 bg-white px-2 text-sm;
             @apply dark:border-gray-600 dark:bg-gray-900;
         }
-
-        .rich-text-editor__images {
-            @apply fixed inset-auto m-0 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto;
-            @apply gap-3 rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-800 shadow-xl;
-            @apply dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
-            position-area: bottom span-left;
-            position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
-            margin-block: 0.5rem;
-
-            &:popover-open { @apply grid; }
-
-            label { @apply grid gap-1 font-medium; }
-            input {
-                @apply w-full min-w-0 rounded-md border border-gray-300 bg-white p-2;
-                @apply focus-visible:outline-2 focus-visible:outline-blue-500;
-                @apply disabled:opacity-40 dark:border-gray-600 dark:bg-gray-900;
-            }
-            input[type="file"] { @apply file:mr-3 file:font-medium; }
-            button { @apply w-auto justify-self-start border border-gray-300 dark:border-gray-600; }
-        }
-
-        .rich-text-editor__image-hint { @apply text-gray-500 dark:text-gray-400; }
-        .rich-text-editor__image-error { @apply text-red-600 dark:text-red-400; }
 
         .rich-text-editor__content {
             @apply min-h-60 max-h-[60dvh] overflow-y-auto overscroll-contain p-4 leading-relaxed outline-none;
@@ -89,5 +70,16 @@
             th > p, td > p { @apply m-0; }
             .selectedCell::after { @apply pointer-events-none absolute inset-0 bg-blue-500/15; }
         }
+
+        .rich-text-editor__images {
+            @apply w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-0 text-sm text-gray-800 shadow-xl;
+            @apply dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100;
+        }
+        .rich-text-editor__image-dialog { @apply grid gap-3 p-4; }
+        .rich-text-editor__image-field { @apply grid min-w-0 gap-1 font-medium; }
+        .rich-text-editor__image-field .input { @apply w-full min-w-0; }
+        .rich-text-editor__image-dialog > .button { @apply justify-self-start; }
+        .rich-text-editor__image-hint { @apply text-gray-500 dark:text-gray-400; }
+        .rich-text-editor__image-error { @apply text-red-600 dark:text-red-400; }
     }
 }

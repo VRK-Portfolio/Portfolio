@@ -1,6 +1,6 @@
 "use client";
 
-import { Chip, Skeleton } from "@heroui/react";
+import { Chip, Meter, Skeleton } from "@heroui/react";
 import { ArrowUpRight, Award, BookOpen, BriefcaseBusiness, ChevronRight, Code, FileText, FileUser, MessageCircle, Plus } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/admin/ui/AdminUI";
@@ -67,7 +67,9 @@ export default function Dashboard() {
                             : blogs.isError ? <p role="alert" className="admin-field__error">Could not load publishing overview.</p>
                                 : <><p className="admin-item-meta">Track what is public and what is still taking shape.</p>
                                     <dl className="admin-publishing-counts"><div><dt><span className="admin-status-dot" />Published</dt><dd>{publishedCount}</dd></div><div><dt><span className="admin-status-dot admin-status-dot--draft" />Drafts</dt><dd>{draftCount}</dd></div></dl>
-                                    <meter className="admin-publishing-meter" min={0} max={Math.max(blogs.blogCount, 1)} value={publishedCount} aria-label="Published articles" />
+                                    <Meter className="admin-publishing-meter" minValue={0} maxValue={Math.max(blogs.blogCount, 1)} value={publishedCount} aria-label="Published articles" color="success" size="sm">
+                                        <Meter.Track><Meter.Fill /></Meter.Track>
+                                    </Meter>
                                     <p className="admin-publishing-note">{blogs.blogCount ? `${publishedCount} of ${blogs.blogCount} articles published` : "No articles yet. Your next idea starts with a draft."}</p>
                                 </>}
                         <Link className="admin-text-link" href="/admin/blogs">Open article manager<ArrowUpRight size={14} aria-hidden /></Link>

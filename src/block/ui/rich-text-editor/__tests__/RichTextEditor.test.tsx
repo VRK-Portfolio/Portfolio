@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import RichTextEditor from '../RichTextEditor';
 
 describe('RichTextEditor isolation', () => {
@@ -7,26 +8,11 @@ describe('RichTextEditor isolation', () => {
         // JSDOM does not provide the range geometry used by ProseMirror scrolling.
         Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] });
         Object.defineProperty(Range.prototype, 'getBoundingClientRect', { configurable: true, value: () => new DOMRect() });
-        // JSDOM has no native popover API; browser checks cover positioning and dismissal.
-        for (const [method, open] of [['showPopover', true], ['hidePopover', false], ['togglePopover', null]] as const) {
-            Object.defineProperty(HTMLElement.prototype, method, {
-                configurable: true,
-                value: function (this: HTMLElement) {
-                    const nextOpen = open ?? this.getAttribute('aria-hidden') === 'true';
-                    this.style.display = nextOpen ? 'grid' : 'none';
-                    this.dispatchEvent(Object.assign(new Event('toggle'), { newState: nextOpen ? 'open' : 'closed' }));
-                    return nextOpen;
-                },
-            });
-        }
     });
 
     afterAll(() => {
         Reflect.deleteProperty(Range.prototype, 'getClientRects');
         Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
-        for (const method of ['showPopover', 'hidePopover', 'togglePopover']) {
-            Reflect.deleteProperty(HTMLElement.prototype, method);
-        }
     });
 
     afterEach(() => {
@@ -48,6 +34,7 @@ describe('RichTextEditor isolation', () => {
     });
 
     test('opens image options as a toolbar popover without changing editor content', async () => {
+        const user = userEvent.setup();
         const changed = vi.fn();
         render(<RichTextEditor initialContent="<p>Keep this content</p>" onChange={changed} />);
         const toolbar = within(screen.getByRole('group', { name: 'Text formatting' }));
@@ -55,20 +42,20 @@ describe('RichTextEditor isolation', () => {
         await waitFor(() => expect(trigger).toBeEnabled());
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByRole('dialog', { name: 'Image options' })).not.toBeInTheDocument();
-        fireEvent.click(trigger);
-        const popover = toolbar.getByRole('dialog', { name: 'Image options' });
-        expect(popover).toHaveAttribute('popover', 'auto');
-        expect(popover.id).toBe(trigger.getAttribute('aria-controls'));
+        await user.click(trigger);
+        const popover = screen.getByRole('dialog', { name: 'Image options' });
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         expect(within(popover).getByLabelText('Upload from computer')).toBeInTheDocument();
         expect(within(popover).getByLabelText('Image URL')).toBeInTheDocument();
-        fireEvent.click(trigger);
-        expect(screen.queryByRole('dialog', { name: 'Image options' })).not.toBeInTheDocument();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Image options' })).not.toBeInTheDocument());
+        await waitFor(() => expect(trigger).toHaveFocus());
         expect(screen.getByRole('textbox', { name: 'Content' })).toHaveTextContent('Keep this content');
         expect(changed).not.toHaveBeenCalled();
     });
 
     test('keeps formatting, content, history and updates inside the targeted instance', async () => {
+        const user = userEvent.setup();
         const firstChanged = vi.fn();
         const secondChanged = vi.fn();
         render(
@@ -80,12 +67,13 @@ describe('RichTextEditor isolation', () => {
         );
         const first = within(screen.getByRole('group', { name: 'First editor' }));
         const second = within(screen.getByRole('group', { name: 'Second editor' }));
-        await waitFor(() => expect(first.getByRole('combobox')).toBeEnabled());
-        await waitFor(() => expect(second.getByRole('combobox')).toBeEnabled());
+        await waitFor(() => expect(first.getByRole('button', { name: /Text style$/ })).toBeEnabled());
+        await waitFor(() => expect(second.getByRole('button', { name: /Text style$/ })).toBeEnabled());
 
-        fireEvent.change(first.getByRole('combobox'), { target: { value: '2' } });
+        await user.click(first.getByRole('button', { name: /Text style$/ }));
+        await user.click(screen.getByRole('option', { name: 'Heading 2' }));
         await waitFor(() => expect(first.getByRole('textbox').querySelector('h2')).toHaveTextContent('First text'));
-        expect(second.getByRole('combobox')).toHaveValue('paragraph');
+        expect(second.getByRole('button', { name: /Text style$/ })).toHaveTextContent('Paragraph');
         expect(second.getByRole('textbox').innerHTML).toBe('<p>Second text</p>');
         expect(second.getByRole('button', { name: 'Undo' })).toBeDisabled();
         expect(firstChanged).toHaveBeenLastCalledWith('<h2>First text</h2><p></p>');
@@ -110,6 +98,7 @@ describe('RichTextEditor isolation', () => {
     });
 
     test('inserts and edits tables only within the targeted editor, with undo and redo', async () => {
+        const user = userEvent.setup();
         const firstChanged = vi.fn();
         const secondChanged = vi.fn();
         const submit = vi.fn(event => event.preventDefault());
@@ -123,7 +112,7 @@ describe('RichTextEditor isolation', () => {
         const second = within(screen.getByRole('group', { name: 'Second editor' }));
         const insert = first.getByRole('button', { name: 'Insert table' });
         await waitFor(() => expect(insert).toBeEnabled());
-        expect(first.queryByRole('combobox', { name: 'Table actions' })).not.toBeInTheDocument();
+        expect(first.queryByRole('button', { name: /Table actions$/ })).not.toBeInTheDocument();
         fireEvent.mouseDown(insert);
         fireEvent.click(insert);
         await waitFor(() => expect(first.getByRole('table')).toBeInTheDocument());
@@ -133,7 +122,7 @@ describe('RichTextEditor isolation', () => {
         expect(firstChanged).toHaveBeenLastCalledWith(expect.stringContaining('<table'));
         expect(insert).toBeDisabled();
         expect(second.queryByRole('table')).not.toBeInTheDocument();
-        expect(second.queryByRole('combobox', { name: 'Table actions' })).not.toBeInTheDocument();
+        expect(second.queryByRole('button', { name: /Table actions$/ })).not.toBeInTheDocument();
 
         fireEvent.click(first.getByRole('button', { name: 'Undo' }));
         await waitFor(() => expect(first.queryByRole('table')).not.toBeInTheDocument());
@@ -141,29 +130,34 @@ describe('RichTextEditor isolation', () => {
         fireEvent.click(first.getByRole('button', { name: 'Redo' }));
         await waitFor(() => expect(first.getByRole('table')).toBeInTheDocument());
 
-        const tableAction = (action: string) => {
-            const dropdown = first.getByRole('combobox', { name: 'Table actions' });
-            expect(within(dropdown).getByRole('option', { name: action })).toBeEnabled();
-            fireEvent.change(dropdown, { target: { value: action } });
+        const tableAction = async (action: string) => {
+            await user.click(first.getByRole('button', { name: /Table actions$/ }));
+            const option = screen.getByRole('option', { name: action });
+            expect(option).not.toHaveAttribute('aria-disabled', 'true');
+            await user.click(option);
         };
-        tableAction('Add row above');
+        await tableAction('Add row above');
         expect(first.getAllByRole('row')).toHaveLength(4);
-        tableAction('Add row below');
+        await tableAction('Add row above');
         expect(first.getAllByRole('row')).toHaveLength(5);
-        tableAction('Delete row');
+        await tableAction('Add row below');
+        expect(first.getAllByRole('row')).toHaveLength(6);
+        await tableAction('Delete row');
+        expect(first.getAllByRole('row')).toHaveLength(5);
+        await tableAction('Delete row');
         expect(first.getAllByRole('row')).toHaveLength(4);
-        tableAction('Add column left');
+        await tableAction('Add column left');
         expect(first.getAllByRole('row')[0].children).toHaveLength(4);
-        tableAction('Add column right');
+        await tableAction('Add column right');
         expect(first.getAllByRole('row')[0].children).toHaveLength(5);
-        tableAction('Delete column');
+        await tableAction('Delete column');
         expect(first.getAllByRole('row')[0].children).toHaveLength(4);
         const headers = first.queryAllByRole('columnheader').length;
-        tableAction('Toggle header row');
+        await tableAction('Toggle header row');
         expect(first.queryAllByRole('columnheader')).not.toHaveLength(headers);
-        tableAction('Delete table');
+        await tableAction('Delete table');
         await waitFor(() => expect(first.queryByRole('table')).not.toBeInTheDocument());
-        expect(first.queryByRole('combobox', { name: 'Table actions' })).not.toBeInTheDocument();
+        expect(first.queryByRole('button', { name: /Table actions$/ })).not.toBeInTheDocument();
         expect(second.queryByRole('table')).not.toBeInTheDocument();
         expect(secondChanged).not.toHaveBeenCalled();
         expect(submit).not.toHaveBeenCalled();
@@ -182,8 +176,9 @@ describe('RichTextEditor isolation', () => {
         const second = within(screen.getByRole('group', { name: 'Second editor' }));
         await waitFor(() => expect(first.getByRole('button', { name: 'Insert image' })).toBeEnabled());
         fireEvent.click(first.getByRole('button', { name: 'Insert image' }));
-        fireEvent.change(first.getByLabelText('Image description (optional)'), { target: { value: 'A landscape' } });
-        const url = first.getByLabelText('Image URL');
+        const panel = within(screen.getByRole('dialog', { name: 'Image options' }));
+        fireEvent.change(panel.getByLabelText('Image description (optional)'), { target: { value: 'A landscape' } });
+        const url = panel.getByLabelText('Image URL');
         fireEvent.change(url, { target: { value: 'https://example.com/photo.png' } });
         fireEvent.keyDown(url, { key: 'Enter' });
         await waitFor(() => expect(first.getByRole('img', { name: 'A landscape' })).toHaveAttribute('src', 'https://example.com/photo.png'));
@@ -227,12 +222,14 @@ describe('RichTextEditor isolation', () => {
         await waitFor(() => expect(first.getByRole('button', { name: 'Insert image' })).toBeEnabled());
         fireEvent.click(first.getByRole('button', { name: 'Insert image' }));
         const file = new File(['image data'], 'photo.png', { type: 'image/png' });
-        const input = first.getByLabelText('Upload from computer');
+        const panel = within(screen.getByRole('dialog', { name: 'Image options' }));
+        const input = panel.getByLabelText('Upload from computer');
         fireEvent.change(input, { target: { files: [file] } });
-        expect(first.getByRole('status')).toHaveTextContent('Uploading image...');
+        expect(panel.getByRole('status')).toHaveTextContent('Uploading image...');
         expect(uploadingChanged).toHaveBeenLastCalledWith(true);
         expect(input).toBeDisabled();
-        expect(first.getByRole('button', { name: 'Insert image URL' })).toBeDisabled();
+        expect(panel.getByRole('button', { name: 'Insert image URL' })).toBeDisabled();
+        await waitFor(() => expect(panel.getByRole('img', { name: 'Upload from computer preview' })).toHaveAttribute('src', expect.stringMatching(/^data:image\/png/)));
         expect(fetchMock).toHaveBeenCalledWith('/api/upload', { method: 'POST', body: expect.any(FormData) });
         const body = fetchMock.mock.calls[0][1]?.body;
         expect(body).toBeInstanceOf(FormData);
@@ -259,7 +256,7 @@ describe('RichTextEditor isolation', () => {
         fireEvent.change(input, { target: { files: [new File(['image data'], 'photo.png', { type: 'image/png' })] } });
         await waitFor(() => expect(screen.getByRole('alert')).not.toBeEmptyDOMElement());
         if (kind === 'HTTP') expect(screen.getByRole('alert')).toHaveTextContent('Storage unavailable');
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
+        expect(within(screen.getByLabelText('Content', { selector: '[contenteditable]' })).queryByRole('img')).not.toBeInTheDocument();
         expect(input).toBeEnabled();
         expect(input).toHaveValue('');
     });

@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Button, Input, Label, Popover, Tooltip } from "@heroui/react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import type { ChainedCommands } from "@tiptap/core";
 import Image from "@tiptap/extension-image";
 import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
-import { imageMimeTypes, uploadImageFile } from "@/libs/upload-image";
+import { uploadImageFile } from "@/libs/upload-image";
+import ImageUpload from "@/block/ui/image-upload/ImageUpload";
+import Select from "@/block/ui/select/Select";
 import {
     Bold, Code, CodeXml, CornerDownLeft, ImagePlus, Italic, List, ListOrdered,
     Minus, Pilcrow, Quote, Redo2, Strikethrough, Table2, Trash2, Underline, Undo2,
@@ -79,14 +82,12 @@ interface RichTextEditorProps {
 
 const RichTextEditor = ({ label = 'Content', initialContent = '', onChange, disabled = false, onUploadingChange }: RichTextEditorProps) => {
     const imagePanelId = useId();
-    const imageAnchor = `--rte-image-${imagePanelId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
-    const imagePopover = useRef<HTMLDivElement>(null);
-    const imageUrlInput = useRef<HTMLInputElement>(null);
     const [imageOpen, setImageOpen] = useState(false);
     const [imageUrl, setImageUrl] = useState('');
     const [imageAlt, setImageAlt] = useState('');
     const [imageError, setImageError] = useState('');
     const [uploading, setUploading] = useState(false);
+    const [imageFile, setImageFile] = useState<File>();
     const editor = useEditor({
         extensions: [StarterKit, Image, TableKit.configure({ table: { renderWrapper: true } })],
         editable: !disabled,
@@ -127,7 +128,7 @@ const RichTextEditor = ({ label = 'Content', initialContent = '', onChange, disa
         if (!editor.chain().focus().setImage({ src: source, alt }).run()) {
             throw new Error('Cannot insert an image here. Select a paragraph and try again.');
         }
-        imagePopover.current?.hidePopover();
+        setImageOpen(false);
         setImageUrl('');
         setImageAlt('');
         setImageError('');
@@ -144,11 +145,12 @@ const RichTextEditor = ({ label = 'Content', initialContent = '', onChange, disa
     const uploadImage = async (file: File) => {
         setImageError('');
         setUploading(true);
+        setImageFile(file);
         try {
             insertImage(await uploadImageFile(file), imageAlt.trim() || file.name);
         } catch (error) {
             setImageError(error instanceof Error ? error.message : 'Image upload failed. Please try again.');
-            imagePopover.current?.showPopover();
+            setImageOpen(true);
         } finally {
             setUploading(false);
         }
@@ -157,99 +159,79 @@ const RichTextEditor = ({ label = 'Content', initialContent = '', onChange, disa
     return (
         <div className="rich-text-editor" role="group" aria-label={label} aria-disabled={disabled}>
             <div className="rich-text-editor__toolbar" role="group" aria-label="Text formatting">
-                <select
-                    aria-label="Text style"
+                <Select
+                    label="Text style" hideLabel
                     value={toolbar?.block ?? 'paragraph'}
                     disabled={!editor || disabled}
-                    onChange={event => {
-                        const level = headings.find(level => String(level) === event.target.value);
+                    onChange={value => {
+                        const level = headings.find(level => String(level) === value);
                         const chain = editor?.chain().focus();
                         if (level) chain?.setHeading({ level }).run();
                         else chain?.setParagraph().run();
                     }}
-                >
-                    <option value="paragraph">Paragraph</option>
-                    {headings.map(level => <option key={level} value={level}>Heading {level}</option>)}
-                </select>
+                    options={[{ value: 'paragraph', label: 'Paragraph' }, ...headings.map(level => ({ value: String(level), label: `Heading ${level}` }))]}
+                />
                 {tools.map((group, groupIndex) => (
                     <div className="rich-text-editor__group" key={groupIndex}>
                         {group.map(({ label, icon: Icon, command }, index) => (
-                            <button
-                                key={label}
+                            <Tooltip key={label}>
+                            <Button
                                 type="button"
+                                variant="ghost" size="sm" isIconOnly
                                 aria-label={label}
-                                title={label}
                                 aria-pressed={toolbar?.groups[groupIndex][index].active}
-                                disabled={!editor || disabled || (toolbar?.groups[groupIndex][index].disabled ?? true)}
+                                isDisabled={!editor || disabled || (toolbar?.groups[groupIndex][index].disabled ?? true)}
                                 onMouseDown={event => event.preventDefault()}
-                                onClick={() => editor && command(editor.chain().focus()).run()}
+                                onPress={() => editor && command(editor.chain().focus()).run()}
                             >
                                 <Icon size={18} aria-hidden="true" />
-                            </button>
+                            </Button>
+                            <Tooltip.Content>{label}</Tooltip.Content>
+                            </Tooltip>
                         ))}
                     </div>
                 ))}
                 <div className="rich-text-editor__group">
-                    <button
+                    <Tooltip>
+                    <Button
                         type="button"
+                        variant="ghost" size="sm" isIconOnly
                         aria-label="Insert table"
-                        title="Insert table"
-                        disabled={!editor || disabled || toolbar?.inTable}
+                        isDisabled={!editor || disabled || toolbar?.inTable}
                         onMouseDown={event => event.preventDefault()}
-                        onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                        onPress={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
                     >
                         <Table2 size={18} aria-hidden="true" />
-                    </button>
+                    </Button>
+                    <Tooltip.Content>Insert table</Tooltip.Content>
+                    </Tooltip>
                     {toolbar?.inTable && (
-                        <select
-                            aria-label="Table actions"
+                        <Select
+                            label="Table actions" hideLabel placeholder="Table actions"
                             disabled={disabled}
                             value=""
-                            onChange={event => {
-                                const action = tableActions.find(action => action.label === event.target.value);
+                            onChange={value => {
+                                const action = tableActions.find(action => action.label === value);
                                 if (editor && action) action.command(editor.chain().focus()).run();
                             }}
-                        >
-                            <option value="" disabled>Table actions</option>
-                            {tableActions.map((action, index) => (
-                                <option key={action.label} value={action.label} disabled={!toolbar.tableActions[index]}>
-                                    {action.label}
-                                </option>
-                            ))}
-                        </select>
+                            options={tableActions.map((action, index) => ({ value: action.label, label: action.label, disabled: !toolbar.tableActions[index] }))}
+                        />
                     )}
-                    <button
+                    <Popover isOpen={imageOpen} onOpenChange={open => { setImageOpen(open); if (open) setImageError(''); }}>
+                    <Tooltip>
+                    <Button
                         type="button"
+                        variant="ghost" size="sm" isIconOnly
                         aria-label="Insert image"
-                        title="Insert image"
-                        aria-haspopup="dialog"
-                        aria-expanded={imageOpen}
-                        aria-controls={imagePanelId}
-                        style={{ anchorName: imageAnchor }}
-                        disabled={!editor || disabled}
-                        onClick={() => {
-                            imagePopover.current?.togglePopover();
-                            setImageError('');
-                        }}
+                        isDisabled={!editor || disabled}
                     >
                         <ImagePlus size={18} aria-hidden="true" />
-                    </button>
-                </div>
-                <div
-                    ref={imagePopover}
-                    id={imagePanelId}
-                    className="rich-text-editor__images"
-                    popover="auto"
-                    style={{ positionAnchor: imageAnchor }}
-                    role="dialog"
-                    aria-label="Image options"
-                    aria-hidden={!imageOpen}
-                    aria-busy={uploading}
-                    onToggle={event => {
-                        const open = event.newState === 'open';
-                        setImageOpen(open);
-                        if (open) imageUrlInput.current?.focus();
-                    }}
+                    </Button>
+                    <Tooltip.Content>Insert image</Tooltip.Content>
+                    </Tooltip>
+                    <Popover.Content className="rich-text-editor__images" placement="bottom end">
+                    <Popover.Dialog aria-label="Image options" aria-busy={uploading}>
+                    <div className="rich-text-editor__image-dialog"
                     onKeyDown={event => {
                         if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'file') {
                             event.preventDefault();
@@ -257,38 +239,38 @@ const RichTextEditor = ({ label = 'Content', initialContent = '', onChange, disa
                         }
                     }}
                 >
-                    <label>
-                        Image description (optional)
-                        <input type="text" value={imageAlt} disabled={uploading || disabled} onChange={event => setImageAlt(event.target.value)} />
-                    </label>
-                    <label>
-                        Upload from computer
-                        <input
-                            type="file"
-                            accept={imageMimeTypes.join(',')}
+                    <div className="rich-text-editor__image-field">
+                        <Label htmlFor={`${imagePanelId}-alt`}>Image description (optional)</Label>
+                        <Input id={`${imagePanelId}-alt`} type="text" value={imageAlt} disabled={uploading || disabled} onChange={event => setImageAlt(event.target.value)} />
+                    </div>
+                    <ImageUpload
+                            label="Upload from computer"
+                            file={imageFile}
+                            uploading={uploading}
                             disabled={uploading || disabled}
                             onChange={event => {
                                 const file = event.target.files?.[0];
                                 event.target.value = '';
                                 if (file) void uploadImage(file);
                             }}
-                        />
-                    </label>
+                    />
                     <span className="rich-text-editor__image-hint">Or use an image URL</span>
-                    <label>
-                        Image URL
-                        <input
-                            ref={imageUrlInput}
+                    <div className="rich-text-editor__image-field">
+                        <Label htmlFor={`${imagePanelId}-url`}>Image URL</Label>
+                        <Input id={`${imagePanelId}-url`}
                             type="url"
                             placeholder="https://example.com/image.jpg"
                             value={imageUrl}
                             disabled={uploading || disabled}
                             onChange={event => setImageUrl(event.target.value)}
                         />
-                    </label>
-                    <button type="button" disabled={uploading || disabled} onClick={insertFromUrl}>Insert image URL</button>
-                    {uploading && <p role="status">Uploading image...</p>}
+                    </div>
+                    <Button type="button" variant="secondary" isDisabled={uploading || disabled} onPress={insertFromUrl}>Insert image URL</Button>
                     {imageError && <p className="rich-text-editor__image-error" role="alert">{imageError}</p>}
+                    </div>
+                    </Popover.Dialog>
+                    </Popover.Content>
+                    </Popover>
                 </div>
             </div>
             <EditorContent editor={editor} />

@@ -1,16 +1,17 @@
 'use client';
-import { BasicInfoSchema, BasicInfoType } from "@/@types/BasicInfo.types";
-import { Button, Card, Input } from "@/components/admin/ui/AdminUI";
+import { BasicInfoSchema, BasicInfoFormValues } from "@/@types/BasicInfo.types";
+import ImageUpload from "@/block/ui/image-upload/ImageUpload";
+import { Button, Card, Fieldset, Form, Input } from "@/components/admin/ui/AdminUI";
 import { useBasicInfo, useUpdateBasicInfo } from "@/hooks/useBasicInfo";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 const BasicInfoComponent = () => {
     const { basicInfo } = useBasicInfo();
-    const { updateBasicInfo } = useUpdateBasicInfo();
+    const { updateBasicInfo, isLoading, isError, error } = useUpdateBasicInfo();
     const faviconUrl = basicInfo?.favicon_url || ""; 
     const avatarUrl = basicInfo?.avatar_url || ""; 
-    const { handleSubmit, register, formState: { errors }, reset, control } = useForm<BasicInfoType>({
+    const { handleSubmit, register, formState: { errors }, reset, control } = useForm<BasicInfoFormValues>({
         defaultValues: {
             name: "",
             email: "",
@@ -27,6 +28,8 @@ const BasicInfoComponent = () => {
         }
     });
     const metaDescription = useWatch({ control, name: "meta_description" }) ?? "";
+    const avatar = useWatch({ control, name: "avatar_url" });
+    const favicon = useWatch({ control, name: "favicon_url" });
 
     useEffect(() => {
         if (basicInfo) {
@@ -35,8 +38,12 @@ const BasicInfoComponent = () => {
     }, [basicInfo, reset]);
 
 
-    const onSubmit = (data: BasicInfoType) => {
-        updateBasicInfo(data);
+    const onSubmit = (data: BasicInfoFormValues) => {
+        updateBasicInfo({
+            ...data,
+            avatar_url: typeof data.avatar_url === "string" || data.avatar_url?.length ? data.avatar_url : avatarUrl,
+            favicon_url: typeof data.favicon_url === "string" || data.favicon_url?.length ? data.favicon_url : faviconUrl,
+        });
     };
     return (
         <section className="cmp-basic-info">
@@ -46,7 +53,31 @@ const BasicInfoComponent = () => {
             <Card>
                 <Card.Heading Tag="h2">Profile details</Card.Heading>
                 <Card.Body>
-                    <form className="cmp-basic-info__form" onSubmit={handleSubmit(onSubmit)} >
+                    <Form className="cmp-basic-info__form" onSubmit={handleSubmit(onSubmit)} >
+                        {isError && <p role="alert">{error?.message || "Could not save your profile. Please try again."}</p>}
+                        {isLoading && <p role="status">Saving profile and uploading images...</p>}
+                        <Fieldset disabled={isLoading}>
+                        <div className="admin-media-grid">
+                            <ImageUpload
+                                label="Profile Picture"
+                                previewUrl={avatarUrl}
+                                file={typeof avatar === "string" ? undefined : avatar?.[0]}
+                                {...register("avatar_url", {
+                                    required: avatarUrl ? false : "Profile Picture is required"
+                                })}
+                                error={errors.avatar_url?.message}
+                            />
+                            <ImageUpload
+                                label="Favicon"
+                                previewUrl={faviconUrl}
+                                file={typeof favicon === "string" ? undefined : favicon?.[0]}
+                                {...register("favicon_url", {
+                                    required: faviconUrl ? false : "Favicon is required"
+                                })}
+                                error={errors.favicon_url?.message}
+                            />
+                        </div>
+                        <p className="admin-upload-note">Choose images to preview them. Replacements upload when you save your profile.</p>
                         <div className="grid grid-cols-2 gap-4">
 
                             <Input
@@ -85,23 +116,14 @@ const BasicInfoComponent = () => {
                                 error={errors.phone?.message}
                             />
                             <Input
-                                label="Profile Picture"
-                                accept=".svg,.png,.jpg,.jpeg,.webp" 
-                                type="file"
-                                {...register("avatar_url", {
-                                    required: avatarUrl ? false : "Profile Picture is required"
+                                label="Address"
+                                type="text"
+                                {...register("address", {
+                                    required: "Address is required"
                                 })}
-                                error={errors.avatar_url?.message}
+                                error={errors.address?.message}
                             />
                         </div>
-                        <Input
-                            label="Address"
-                            type="text"
-                            {...register("address", {
-                                required: "Address is required"
-                            })}
-                            error={errors.address?.message}
-                        />
                         <Input
                             label="About Me"
                             type="text"
@@ -136,23 +158,13 @@ const BasicInfoComponent = () => {
                             {metaDescription.trim().length}/220 characters. Use 150-220 characters for search and social previews.
                             Leave blank to use Bio. This does not change your visible introduction.
                         </p>
-                        <div className="grid grid-cols-2 gap-4">
-                            <Input type="file"
-                                accept=".svg,.png,.jpg,.jpeg,.webp" 
-                                label="Favicon"
-                                {...register("favicon_url", {
-                                    required: faviconUrl ? false : "Favicon is required"
-                                })}
-                                error={errors.favicon_url?.message}
-                            />
-                            <Input type="text"
-                                label="Website URL"
-                                {...register("website_url", {
-                                    required: "Website URL is required"
-                                })}
-                                error={errors.website_url?.message}
-                            />
-                        </div>
+                        <Input type="text"
+                            label="Website URL"
+                            {...register("website_url", {
+                                required: "Website URL is required"
+                            })}
+                            error={errors.website_url?.message}
+                        />
 
                         <div className="grid grid-cols-2 gap-4">
                             <Input type="text"
@@ -171,9 +183,10 @@ const BasicInfoComponent = () => {
                             />
                         </div>
                         <div className="admin-form-actions">
-                            <Button type="submit" variant="primary">Save</Button>
+                            <Button type="submit" variant="primary" disabled={isLoading}>{isLoading ? "Saving..." : "Save"}</Button>
                         </div>
-                    </form>
+                        </Fieldset>
+                    </Form>
                 </Card.Body>
             </Card>
         </section>

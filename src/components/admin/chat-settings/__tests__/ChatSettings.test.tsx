@@ -22,10 +22,12 @@ describe("Dashboard chat configuration", () => {
         const fetch = vi.fn().mockResolvedValueOnce(success()).mockResolvedValueOnce(success({ ...DEFAULT_CHAT_CONFIG, hasApiKey: false, chatEnabled: false, maxOutputTokens: 512 }));
         vi.stubGlobal("fetch", fetch);
         const { client } = renderSettings();
-        expect(await screen.findByLabelText("LLM provider")).toHaveValue("ollama");
+        expect(await screen.findByRole("button", { name: /LLM provider$/ })).toHaveTextContent("Ollama");
+        await user.click(screen.getByRole("button", { name: /LLM provider$/ }));
         expect(screen.getAllByRole("option").map(option => option.textContent)).toEqual(["Ollama", "Google Gemini", "OpenAI", "Anthropic", "Groq"]);
-        await user.click(screen.getByRole("button", { name: "Hide chat button" }));
-        expect(screen.getByRole("button", { name: "Show chat button" })).toHaveAttribute("aria-pressed", "false");
+        await user.keyboard("{Escape}");
+        await user.click(screen.getByRole("switch", { name: "Show chat button" }));
+        expect(screen.getByRole("switch", { name: "Show chat button" })).not.toBeChecked();
         await user.clear(screen.getByLabelText("Maximum output tokens"));
         await user.type(screen.getByLabelText("Maximum output tokens"), "512");
         await user.click(screen.getByRole("button", { name: "Save chat settings" }));
@@ -51,10 +53,12 @@ describe("Dashboard chat configuration", () => {
         await screen.findByText(/Chat settings saved/);
         expect(JSON.parse(fetch.mock.calls[1][1].body).apiKey).toBe("fixture-secret");
         expect(screen.getByLabelText("API key")).toHaveValue("");
-        await user.selectOptions(screen.getByLabelText("LLM provider"), "groq");
+        await user.click(screen.getByRole("button", { name: /LLM provider$/ }));
+        await user.click(screen.getByRole("option", { name: "Groq" }));
         expect(screen.getByLabelText("API key")).toBeRequired();
         expect(screen.getByLabelText("Model ID")).toHaveValue("llama-3.3-70b-versatile");
-        await user.selectOptions(screen.getByLabelText("LLM provider"), "google");
+        await user.click(screen.getByRole("button", { name: /LLM provider$/ }));
+        await user.click(screen.getByRole("option", { name: "Google Gemini" }));
         expect(screen.getByLabelText("Model ID")).toHaveValue("gemini-3.8-flash");
     });
 
@@ -63,8 +67,8 @@ describe("Dashboard chat configuration", () => {
         const fetch = vi.fn().mockResolvedValueOnce(success()).mockResolvedValueOnce(response({ success: false, error: "Encryption secret is missing." }, 500));
         vi.stubGlobal("fetch", fetch);
         renderSettings();
-        await screen.findByLabelText("LLM provider");
-        await user.selectOptions(screen.getByLabelText("LLM provider"), "openai");
+        await user.click(await screen.findByRole("button", { name: /LLM provider$/ }));
+        await user.click(screen.getByRole("option", { name: "OpenAI" }));
         await user.type(screen.getByLabelText("API key"), "fixture-key");
         await user.click(screen.getByRole("button", { name: "Save chat settings" }));
         expect(await screen.findByRole("alert")).toHaveTextContent("Encryption secret is missing.");
