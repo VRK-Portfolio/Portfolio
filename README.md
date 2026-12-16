@@ -50,6 +50,10 @@ All public pages and published articles are included in the sitemap.
 The shared footer uses the same editorial wordmark, muted typography, and fine
 dividers, with page navigation and a back-to-top link. Its responsive layout
 preserves the chatbot launcher, docking animation, and keyboard controls.
+The chat launcher and assistant panel share the public light/dark tokens,
+compact rectangular controls, editorial typography, and thin dividers.
+Messages, model labels, errors, and the empty state use the same palette;
+the question field keeps 16px text on mobile.
 
 Experience uses a compact, newest-role-first career timeline with company,
 location, role titles, and year ranges rather than long responsibility text.
