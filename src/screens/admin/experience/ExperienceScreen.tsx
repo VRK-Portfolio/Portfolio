@@ -1,7 +1,7 @@
 'use client';
-import Modal from "@/components/ui/modal/Modal";
+import { Modal } from "@/components/admin/ui/AdminUI";
 import { useState } from "react";
-import { MyExperienceComponent } from "@/components/site/my-experience/MyExperience";
+import { ExperienceList } from "@/components/admin/content/ContentLists";
 import AddEditExperience from "@/components/admin/experience/AddEditExperience";
 
 const ExperienceScreen = () => {
@@ -19,11 +19,11 @@ const ExperienceScreen = () => {
 
     return (
         <>
-            <MyExperienceComponent modalOpen={(id?: string) => setOpenModal({ isOpen: true, mode: id ? 'edit' : 'add', experienceId: id ?? null })} type="admin" />
+            <ExperienceList modalOpen={(id?: string) => setOpenModal({ isOpen: true, mode: id ? 'edit' : 'add', experienceId: id ?? null })} />
 
             {
                 isOpenModal.isOpen && (
-                    <Modal className="min-w-lg max-w-3xl" isOpen={isOpenModal.isOpen} onClose={() => setOpenModal({ isOpen: false, mode: 'add', experienceId: null })} title={isOpenModal.mode === 'add' ? 'Add Experience' : 'Edit Experience'}>
+                    <Modal isOpen={isOpenModal.isOpen} onClose={() => setOpenModal({ isOpen: false, mode: 'add', experienceId: null })} title={isOpenModal.mode === 'add' ? 'Add Experience' : 'Edit Experience'}>
                         <AddEditExperience modalState={isOpenModal} setModalState={setOpenModal} />
                     </Modal>
                 )

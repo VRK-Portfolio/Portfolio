@@ -7,6 +7,7 @@ vi.mock("@/hooks/useSkills", () => ({ useSkills: () => counts }));
 vi.mock("@/hooks/useCertifications", () => ({ useCertifications: () => counts }));
 vi.mock("@/hooks/useExperience", () => ({ useGetExpericence: () => counts }));
 vi.mock("@/hooks/useBlogListing", () => ({ useBlogListing: () => ({ blogCount: 0 }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin/skills" }));
 
 describe("Sidebar component", () => {
     beforeEach(() => {
@@ -65,6 +66,15 @@ describe("Sidebar component", () => {
         expect(screen.getByText("0 Skills")).toBeInTheDocument();
         expect(screen.getByText("0 Certs")).toBeInTheDocument();
         expect(screen.getByText("Exper 0 Yrs")).toBeInTheDocument();
-        expect(screen.getByText("1 Proj")).toBeInTheDocument();
+        expect(screen.getAllByText("Soon")).toHaveLength(3);
+        expect(screen.queryByRole("link", { name: /Projects & Works/ })).not.toBeInTheDocument();
+    });
+
+    test("marks the current page and retains accessible names when collapsed", () => {
+        renderSidebar();
+        expect(screen.getByRole("link", { name: /Skills/ })).toHaveAttribute("aria-current", "page");
+        fireEvent.click(screen.getByRole("button", { name: "Collapse Sidebar" }));
+        expect(screen.getByRole("link", { name: "Skills" })).toHaveAttribute("href", "/admin/skills");
+        expect(screen.getByRole("button", { name: "Expand Sidebar" })).toHaveAttribute("aria-expanded", "false");
     });
 });

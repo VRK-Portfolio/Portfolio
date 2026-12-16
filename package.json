@@ -13,6 +13,8 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "@ai-sdk/google": "^4.0.114",
     "@mastra/core": "^1.82.0",
     "@mastra/mongodb": "^1.26.0",

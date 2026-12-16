@@ -1,118 +1,47 @@
-@reference './../../../app/styles/globals.css';
+.cmp-sidebar {
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex: 0 0 248px;
+    flex-direction: column;
+    width: 248px;
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+    border-right: 1px solid #15243b;
+    background: #152238;
+    color: #b7c3d6;
+    transition: width 180ms ease, flex-basis 180ms ease;
+}
 
-@layer components {
-    .cmp-sidebar {
-        @apply bg-white min-w-75 min-h-screen flex flex-col shadow-2xl shadow-blue-100;
-        @apply dark:bg-gray-800 dark:border-gray-700  dark:shadow-blue-900 transition-all duration-100;
+.cmp-sidebar--header { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 8px 24px; }
+.cmp-sidebar--header-title { color: #94a4bd; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.cmp-sidebar .cmp-sidebar--footer-button { width: 32px; min-width: 32px; height: 32px; min-height: 32px; flex-shrink: 0; padding: 0; color: #a6b6ce; }
+.cmp-sidebar .cmp-sidebar--footer-button:hover { background: #ffffff0d; color: #fff; }
+.cmp-sidebar--nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+.cmp-sidebar--section { margin-bottom: 24px; }
+.cmp-sidebar--section-title { margin: 0 12px 12px; color: #94a4bd; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.cmp-sidebar--section-item { margin-bottom: 4px; }
+.cmp-sidebar--link { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 500; line-height: 1.5; transition: background-color 150ms ease, color 150ms ease; }
+.cmp-sidebar--link-content { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.cmp-sidebar--link-icon { width: 17px; height: 17px; flex-shrink: 0; }
+.cmp-sidebar--link:hover { background: #ffffff08; color: #fff; }
+.cmp-sidebar--link[aria-current="page"] { border-color: #5274b34d; background: #2a426b; color: #fff; box-shadow: 0 2px 4px #0000000a; }
+.cmp-sidebar--link:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.cmp-sidebar .cmp-sidebar--badge { max-width: 76px; min-height: 20px; height: auto; flex-shrink: 0; padding: 2px 6px; background: #ffffff0d; color: #a8b7ce; font-size: 9px; font-weight: 500; white-space: nowrap; }
+.cmp-sidebar--link[aria-current="page"] .cmp-sidebar--badge { background: #ffffff14; color: #e2eaff; }
+.cmp-sidebar--link-disabled, .cmp-sidebar--link-disabled:hover { background: transparent; color: #8d9cb3; cursor: default; }
+.cmp-sidebar--soon { color: #8d9cb3; font-size: 9px; }
+.cmp-sidebar--footer { padding: 20px 24px; border-top: 1px solid #ffffff0d; color: #94a4bd; font-size: 10px; }
+.cmp-sidebar--collapse { flex-basis: 72px; width: 72px; }
+.cmp-sidebar--collapse .cmp-sidebar--header { justify-content: center; padding-inline: 12px; }
+.cmp-sidebar--collapse :is(.cmp-sidebar--header-title, .cmp-sidebar--link-text, .cmp-sidebar--badge, .cmp-sidebar--section-title, .cmp-sidebar--soon, .cmp-sidebar--footer) { display: none; }
+.cmp-sidebar--collapse .cmp-sidebar--link { justify-content: center; }
+.cmp-sidebar--collapse .cmp-sidebar--link-content { gap: 0; }
 
-        .cmp-sidebar--header {
-            @apply p-2.5 border-b border-gray-300 flex gap-4 items-center h-15;
-            @apply dark:border-gray-700;
-        }
+@media (max-width: 1023px) {
+    .cmp-sidebar { display: none; }
+}
 
-        .cmp-sidebar--header-initials {
-            @apply bg-blue-500 text-white font-bold rounded-md w-10 h-10 text-sm flex items-center justify-center shadow-sm;
-        }
-        .cmp-sidebar--nav {
-            @apply flex-1 p-4;
-
-        }
-
-        .cmp-sidebar--section {
-            @apply mb-4;
-        }
-
-        .cmp-sidebar--section-title {
-            @apply text-gray-500 font-extrabold mb-2 uppercase text-xs;
-            @apply dark:text-gray-400;
-        }
-
-        .cmp-sidebar--section-item {
-            @apply mb-1;
-        }
-
-        .cmp-sidebar--link-content {
-            @apply flex items-center gap-2;
-        }
-
-        .cmp-sidebar--link {
-            @apply text-black flex items-center justify-between gap-1 p-2 rounded-md;
-            @apply dark:text-white;
-            @apply hover:bg-blue-500 hover:text-white hover:shadow-lg hover:shadow-blue-100 hover:dark:shadow-blue-900;
-        }
-
-        .cmp-sidebar--link-text {
-            @apply font-normal text-sm;
-        }
-
-        .cmp-sidebar--footer {
-            @apply p-2.5 border-t border-gray-300 h-15;
-            @apply dark:border-gray-700;
-        }
-
-        .cmp-sidebar--footer-button.cmp-button {
-            @apply w-full flex items-center justify-center gap-1 text-xs rounded-md;
-            @apply bg-gray-50 border border-gray-50 text-gray-700;
-            @apply hover:bg-gray-200;
-            @apply dark:bg-gray-700 dark:border-gray-700 dark:text-gray-200;
-            @apply dark:hover:bg-gray-800;
-
-            span {
-                @apply text-sm;
-            }
-        }
-        .cmp-badge {
-            @apply text-xs font-normal;
-            @apply bg-blue-700 text-white px-3 py-1 rounded-lg border border-blue-800 hover:border-blue-800;
-
-            &.cmp-badge--secondary {
-                @apply bg-gray-500 text-white border-gray-500 hover:border-gray-500;
-            }
-            &.cmp-badge--success {
-                @apply bg-green-700 text-white border-green-700 hover:border-green-700;
-            }
-            &.cmp-badge--danger {
-                @apply bg-red-700 text-white border-red-700 hover:border-red-700;
-            }
-            &.cmp-badge--warning {
-                @apply bg-yellow-700 text-white border-yellow-700 hover:border-yellow-700;
-            }
-
-            &.cmp-badge--info {
-                @apply bg-purple-700 text-white border-purple-700 hover:border-purple-700;
-            }
-        }
-
-        &.cmp-sidebar--collapse {
-            @apply w-20 transition-all duration-300;
-            .cmp-sidebar--header {
-                @apply justify-center
-            }
-            .cmp-sidebar--header-title {
-                @apply hidden;
-            }
-
-            .cmp-sidebar--link-text {
-                @apply hidden;
-            }
-
-            .cmp-sidebar--link {
-                @apply justify-center;
-            }
-            .cmp-badge {
-                @apply hidden;
-            }
-
-            .cmp-sidebar--section-title {
-                @apply hidden;
-            }
-
-            .cmp-sidebar--section {
-                @apply border-b border-gray-300 dark:border-gray-700;
-            }
-            .cmp-sidebar--footer-button-text {
-                @apply hidden;
-            }
-        }
-    }
+@media (prefers-reduced-motion: reduce) {
+    .cmp-sidebar, .cmp-sidebar--link { transition: none; }
 }

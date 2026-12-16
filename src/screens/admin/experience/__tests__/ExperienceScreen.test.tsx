@@ -2,20 +2,10 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import type { ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { ExperiencePropsSchema, type ExperienceType } from "@/@types/Experience.types";
 import { renderWithQueryClient } from "@/tests/tan-query";
 import ExperienceScreen from "../ExperienceScreen";
-
-vi.mock("@/components/ui/modal/Modal", () => ({
-    default: ({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) => (
-        <div role="dialog" aria-label={title}>
-            <button onClick={onClose}>Close experience modal</button>
-            {children}
-        </div>
-    ),
-}));
 
 let experiences: ExperienceType[] = [];
 const createRequest = vi.fn();
@@ -112,7 +102,7 @@ describe("ExperienceScreen", () => {
         await waitFor(() => expect(queryClient.getQueryState(["experience"])?.status).toBe("success"));
         await user.click(screen.getByRole("button", { name: "Add Experience" }));
         await user.type(screen.getByRole("textbox", { name: "Company" }), "Unsaved Company");
-        await user.click(screen.getByRole("button", { name: "Close experience modal" }));
+        await user.click(screen.getByRole("button", { name: "Close dialog" }));
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Add Experience" }));
         expect(screen.getByRole("textbox", { name: "Company" })).toHaveValue("");

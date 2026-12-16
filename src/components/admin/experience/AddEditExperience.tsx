@@ -1,7 +1,5 @@
 import type { ExperienceType, PositionType } from "@/@types/Experience.types";
-import Badge from "@/block/ui/badge/Badge";
-import Button from "@/block/ui/button/Button";
-import Input from "@/block/ui/input/Input";
+import { Badge, Button, Input } from "@/components/admin/ui/AdminUI";
 import { useCreateExperience, useGetExpericence, useUpdateExperience } from "@/hooks/useExperience";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -154,7 +152,7 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                     }}
                     error={errors.responsibilites?.message}
                 />
-                <Button outline onClick={addResponsibility}>Add Responsibility</Button>
+                <Button variant="secondary" onClick={addResponsibility}>Add Responsibility</Button>
                 <div className="flex flex-wrap gap-2 my-4">
                     {responsibilities.map((value, index) => (
                         <Badge key={value} close onClose={() => setValue(
@@ -234,10 +232,10 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                         </Button>
                     </fieldset>
                 ))}
-                <Button outline onClick={() => append({ ...emptyPosition })}>Add Position</Button>
-                <div className="flex gap-4 mt-4">
-                    <Button variant="secondary" outline onClick={closeModal}>Cancel</Button>
-                    <Button type="submit">
+                <Button variant="secondary" onClick={() => append({ ...emptyPosition })}>Add Position</Button>
+                <div className="admin-form-actions">
+                    <Button variant="secondary" onClick={closeModal}>Cancel</Button>
+                    <Button type="submit" variant="primary">
                         {isSaving ? 'Saving...' : mode === 'edit' ? 'Update Experience' : 'Add Experience'}
                     </Button>
                 </div>

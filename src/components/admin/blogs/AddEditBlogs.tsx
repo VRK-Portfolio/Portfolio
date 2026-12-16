@@ -1,6 +1,5 @@
 import { BlogsTypeSchema, BlogWriteSchema, BlogWriteType } from "@/@types/Blogs.types";
-import Button from "@/block/ui/button/Button";
-import Input from "@/block/ui/input/Input";
+import { Button, Input } from "@/components/admin/ui/AdminUI";
 import RichTextEditor from "@/block/ui/rich-text-editor/RichTextEditor";
 import { useBlogListing, useCreateBlog, useUpdateBlog } from "@/hooks/useBlogListing";
 import { useSkills } from "@/hooks/useSkills";
@@ -107,13 +106,13 @@ const BlogForm = ({ modalState, setModalState, initialValues }: AddEditBlogsProp
                 {coverError && (
                     <div className="mb-4">
                         <p role="alert" className="mb-2 text-red-500">{coverError}</p>
-                        <Button outline onClick={() => setCoverError('')}>Discard failed upload</Button>
+                        <Button variant="secondary" onClick={() => setCoverError('')}>Discard failed upload</Button>
                     </div>
                 )}
                 {coverImage && (
                     <div className="mb-4">
                         <Image src={coverImage} alt="Blog cover preview" width={320} height={180} unoptimized className="mb-2 max-h-40 w-auto rounded object-contain" />
-                        <Button outline disabled={isCoverUploading} onClick={() => {
+                        <Button variant="secondary" disabled={isCoverUploading} onClick={() => {
                             setValue('coverImage', '', { shouldDirty: true, shouldValidate: true });
                             setCoverError('');
                         }}>Remove cover image</Button>
@@ -150,11 +149,11 @@ const BlogForm = ({ modalState, setModalState, initialValues }: AddEditBlogsProp
                     />
                 )} />
                 {errors.content?.message && <p role="alert" className="mb-2 text-red-500">{errors.content.message}</p>}
-                <div className="flex gap-2">
-                    <Button type="submit" disabled={isSaving || hasPendingUpload || !!coverError}>
+                <div className="admin-form-actions">
+                    <Button variant="secondary" onClick={close} disabled={isSaving || hasPendingUpload}>Cancel</Button>
+                    <Button type="submit" variant="primary" disabled={isSaving || hasPendingUpload || !!coverError}>
                         {isSaving ? 'Saving...' : modalState.mode === 'edit' ? 'Update Blog' : 'Add Blog'}
                     </Button>
-                    <Button outline onClick={close} disabled={isSaving || hasPendingUpload}>Cancel</Button>
                 </div>
             </fieldset>
         </form>

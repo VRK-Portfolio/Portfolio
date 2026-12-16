@@ -1,8 +1,8 @@
 'use client';
 
 import AddEditBlogs, { BlogModalState } from "@/components/admin/blogs/AddEditBlogs";
-import RecentBlogsComponent from "@/components/site/recent-blogs/recent-blogs";
-import Modal from "@/components/ui/modal/Modal";
+import { BlogsList } from "@/components/admin/content/ContentLists";
+import { Modal } from "@/components/admin/ui/AdminUI";
 import { useState } from "react";
 import { useDeleteBlog } from "@/hooks/useBlogListing";
 
@@ -11,8 +11,7 @@ const BlogListingScreen = () => {
     const { deleteBlog, isDeleting, deletingId, deleteError } = useDeleteBlog();
     return (
         <div>
-            <RecentBlogsComponent
-                type="admin"
+            <BlogsList
                 modalOpen={id => setOpenModal({ isOpen: true, mode: id ? 'edit' : 'add', blogId: id ?? null })}
                 onDelete={id => deleteBlog(id)}
                 isDeleting={isDeleting}

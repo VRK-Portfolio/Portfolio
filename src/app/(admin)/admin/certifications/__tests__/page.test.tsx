@@ -15,8 +15,8 @@ describe("Admin certifications page", () => {
     test("should render the certification screen and load its admin content", async () => {
         renderWithQueryClient(<Certifications />);
 
-        expect(screen.queryByRole("heading", { name: "Admin View of Certifications" })).not.toBeInTheDocument();
-        expect(await screen.findByRole("heading", { name: "Admin View of Certifications" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Certifications", level: 1 })).toBeInTheDocument();
+        expect(screen.getByRole("status", { name: "Loading certifications" })).toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: mockCertifications[0].title })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Add Certification" })).toBeEnabled();
         expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();

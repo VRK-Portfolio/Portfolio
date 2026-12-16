@@ -20,6 +20,40 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin workspace
+
+The authenticated `/admin` pages use HeroUI v3 with a neutral workspace design
+inspired by `personal-audit-frontend`: a compact full-width header, a dark navy
+collapsible navigation rail, blue-gray page surfaces, structured white panels,
+and consistent rounded-rectangle controls. Navigation separates content,
+configuration, and planned sections. Mobile uses a fixed bottom navigation bar with a "More" menu for
+profile, certifications, and chatbot settings. Editors use accessible scrollable
+dialogs, presented as bottom sheets on small screens.
+The dashboard displays live content counts, an article library, published/draft
+totals and publishing progress derived from saved articles, and links to each editor;
+unimplemented sections are labelled "Soon" instead of linking
+to missing pages. Dialogs close with the close button, Cancel, or Escape
+(not by clicking the backdrop).
+
+Admin buttons follow the reference project's HeroUI theme: blue primary buttons
+for Add/Save/Submit, bordered surface-colored secondary buttons for
+Edit/Cancel/Retry and supporting actions, subtle ghost navigation controls, and
+distinct danger actions for deletion. Button links share the same tokens,
+8px corners, hover/pressed states, and 36/40/44px size scale; mobile actions
+retain 44px touch targets. Legacy non-destructive `outline` props map to
+secondary buttons.
+
+The header's "Log out" action is available on desktop and mobile (icon-only on
+small screens). It posts to `/api/auth/logout`, expires both HTTP-only token
+cookies, cancels and clears cached queries, and replaces the current route with
+`/login`, refreshing the router cache. Failed requests keep the admin page open
+and display a retryable error instead of pretending logout succeeded.
+
+Admin-only HeroUI adapters live in `src/components/admin/ui/AdminUI.tsx` and
+the theme is imported only by the admin root layout through
+`src/app/styles/admin.css`. Public pages and the login page retain their
+existing components and styles. HeroUI v3 needs no provider or Tailwind plugin.
+
 ## Theme preference
 
 The public header's light/dark toggle saves the selection to localStorage under

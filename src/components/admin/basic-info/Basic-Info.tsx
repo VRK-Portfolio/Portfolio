@@ -1,8 +1,6 @@
 'use client';
 import { BasicInfoSchema, BasicInfoType } from "@/@types/BasicInfo.types";
-import Button from "@/block/ui/button/Button";
-import Card from "@/block/ui/card/Card";
-import Input from "@/block/ui/input/Input";
+import { Button, Card, Input } from "@/components/admin/ui/AdminUI";
 import { useBasicInfo, useUpdateBasicInfo } from "@/hooks/useBasicInfo";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -41,9 +39,12 @@ const BasicInfoComponent = () => {
         updateBasicInfo(data);
     };
     return (
-        <div className="cmp-basic-info">
+        <section className="cmp-basic-info">
+            <header className="admin-page-heading">
+                <div><p className="admin-eyebrow">Portfolio identity</p><h1>Basic Information</h1><p>Shape how visitors discover you and get in touch.</p></div>
+            </header>
             <Card>
-                <Card.Heading>Basic Information</Card.Heading>
+                <Card.Heading Tag="h2">Profile details</Card.Heading>
                 <Card.Body>
                     <form className="cmp-basic-info__form" onSubmit={handleSubmit(onSubmit)} >
                         <div className="grid grid-cols-2 gap-4">
@@ -169,13 +170,13 @@ const BasicInfoComponent = () => {
                                 error={errors.github_url?.message}
                             />
                         </div>
-                        <Button type="submit">
-                            Save
-                        </Button>
+                        <div className="admin-form-actions">
+                            <Button type="submit" variant="primary">Save</Button>
+                        </div>
                     </form>
                 </Card.Body>
             </Card>
-        </div>
+        </section>
     );
 }
 

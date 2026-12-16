@@ -1,12 +1,11 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import type { ApiGetResponse } from "@/@types/ApiResponse.types";
 import type { MySkillsType } from "@/@types/MySkills.types";
 import { mockMySkills } from "@/mocks/my-skills";
-import { mockDialogMethods } from "@/tests/dialog";
 import { renderWithQueryClient } from "@/tests/tan-query";
 import MySkillsScreen from "../MySkillsScreen";
 
@@ -22,15 +21,9 @@ const server = setupServer(
 );
 
 describe("MySkillsScreen", () => {
-    let dialogMethods: ReturnType<typeof mockDialogMethods>;
-
     beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
-    beforeEach(() => {
-        dialogMethods = mockDialogMethods();
-    });
     afterEach(() => {
         server.resetHandlers();
-        dialogMethods.restore();
     });
     afterAll(() => server.close());
 
@@ -43,12 +36,11 @@ describe("MySkillsScreen", () => {
     test("should render the admin skills list without an initial modal", async () => {
         await renderScreen();
 
-        expect(screen.getByRole("heading", { name: "Admin View of My Skills", level: 4 })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Skills", level: 1 })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Add Skill" })).toBeEnabled();
         expect(screen.getAllByRole("listitem")).toHaveLength(skills.length);
         expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
         expect(screen.queryByPlaceholderText("Name")).not.toBeInTheDocument();
-        expect(dialogMethods.showModal).not.toHaveBeenCalled();
     });
 
     test("should open an empty Add Skill form from the admin list", async () => {
@@ -64,7 +56,7 @@ describe("MySkillsScreen", () => {
         expect(dialog.getByPlaceholderText("Category")).toHaveValue("");
         expect(dialog.getByRole("button", { name: "Submit" })).toBeInTheDocument();
         expect(dialog.queryByRole("button", { name: "Update Skill" })).not.toBeInTheDocument();
-        expect(dialogMethods.showModal).toHaveBeenCalledTimes(1);
+        expect(dialog.getByRole("textbox", { name: "Skill Name" })).toBe(dialog.getByPlaceholderText("Name"));
     });
 
     test.each([0, 1])("should open the Edit Skill form for skill at index %i", async (index) => {
@@ -96,7 +88,7 @@ describe("MySkillsScreen", () => {
             await user.click(within(screen.getAllByRole("listitem")[0]).getByRole("button", { name: "Edit" }));
         }
 
-        await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "\u00d7" }));
+        await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close dialog" }));
 
         expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Add Skill" }));
@@ -121,15 +113,16 @@ describe("MySkillsScreen", () => {
         expect(screen.getAllByRole("listitem")).toHaveLength(skills.length);
     });
 
-    test("should close the modal in response to a native dialog close event", async () => {
+    test("should close with Escape and restore focus to the add button", async () => {
         const user = userEvent.setup();
         await renderScreen();
         await user.click(screen.getByRole("button", { name: "Add Skill" }));
 
-        fireEvent(screen.getByRole("dialog"), new Event("close"));
+        await user.keyboard("{Escape}");
 
         expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
         expect(screen.queryByPlaceholderText("Name")).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("button", { name: "Add Skill" })).toHaveFocus());
     });
 
     test("should discard unsaved add values before opening an edit form", async () => {
@@ -144,5 +137,33 @@ describe("MySkillsScreen", () => {
         const dialog = within(screen.getByRole("dialog"));
         await waitFor(() => expect(dialog.getByPlaceholderText("Name")).toHaveValue(skills[1].name));
         expect(dialog.getByRole("heading", { name: "Edit Skill" })).toBeInTheDocument();
+    });
+
+    test("shows a useful empty state without hiding the create action", async () => {
+        server.use(http.get("*/api/my-skills", () => HttpResponse.json({ success: true, data: [] })));
+        renderWithQueryClient(<MySkillsScreen />);
+        expect(await screen.findByRole("heading", { name: "No skills yet" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Add Skill" })).toBeEnabled();
+        expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+    });
+
+    test("shows loading failures instead of an empty collection and supports retrying", async () => {
+        server.use(http.get("*/api/my-skills", () => HttpResponse.json({ success: false }, { status: 503 })));
+        const user = userEvent.setup();
+        renderWithQueryClient(<MySkillsScreen />);
+        expect(await screen.findByRole("alert")).toHaveTextContent("Failed to fetch skills");
+        expect(screen.queryByRole("heading", { name: "No skills yet" })).not.toBeInTheDocument();
+        server.use(http.get("*/api/my-skills", () => HttpResponse.json({ success: true, data: skills })));
+        await user.click(screen.getByRole("button", { name: "Retry skills" }));
+        expect(await screen.findByRole("heading", { name: skills[0].name })).toBeInTheDocument();
+    });
+
+    test("retains the content card and exposes a failed deletion", async () => {
+        server.use(http.delete("*/api/my-skills/:id", () => HttpResponse.json({ success: false }, { status: 503 })));
+        const user = userEvent.setup();
+        await renderScreen();
+        await user.click(within(screen.getAllByRole("listitem")[0]).getByRole("button", { name: "Delete" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Failed to delete skill");
+        expect(screen.getByRole("heading", { name: skills[0].name })).toBeInTheDocument();
     });
 });

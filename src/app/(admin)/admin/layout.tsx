@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import "./../../styles/globals.css";
 import './../../styles/admin.css';
 import { QueryProvider } from "@/providers/QueryProvider";
-import Sidebar from "@/components/admin/sidebar/Sidebar";
+import AdminShell from "@/components/admin/layout/AdminShell";
 
 export const metadata: Metadata = {
   title: "Vijay Rameshkumar | Admin Panel | Portfolio",
@@ -13,14 +12,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`h-full antialiased`}
+      className="admin-theme h-full antialiased"
+      data-theme="light"
     >
-      <body className="min-h-full flex flex-row gap-4">
+      <body className="admin-body">
         <QueryProvider>
-          <Sidebar />
-          <main>
-            {children}
-          </main>
+          <a href="#admin-main" className="admin-skip-link">Skip to content</a>
+          <AdminShell>{children}</AdminShell>
         </QueryProvider>
       </body>
     </html>

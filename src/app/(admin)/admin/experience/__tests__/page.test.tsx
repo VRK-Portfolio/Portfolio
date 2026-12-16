@@ -28,7 +28,7 @@ describe("Admin experience page", () => {
 
     test("renders its screen, loads experience entries and offers management actions", async () => {
         renderWithQueryClient(<ExperiencePage />);
-        expect(screen.getByRole("heading", { name: "Admin Experience" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Experience", level: 1 })).toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: "Example Company" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Add Experience" })).toBeEnabled();
         expect(screen.getByRole("button", { name: "Edit" })).toBeEnabled();

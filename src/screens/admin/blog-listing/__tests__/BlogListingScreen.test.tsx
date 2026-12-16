@@ -74,7 +74,7 @@ describe("Admin blog CRUD workflows", () => {
         await user.upload(screen.getByLabelText("Cover image"), new File(["cover data"], "cover.png", { type: "image/png" }));
         await screen.findByRole("img", { name: "Blog cover preview" });
         await user.click(screen.getByRole("button", { name: "Add Blog" }));
-        await screen.findByRole("heading", { name: "First blog", level: 3 });
+        await screen.findByRole("heading", { name: "First blog", level: 2 });
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         expect(screen.getByText("Original rich content")).toBeInTheDocument();
 
@@ -86,7 +86,7 @@ describe("Admin blog CRUD workflows", () => {
         fireEvent.change(screen.getByRole("textbox", { name: "Blog content" }), { target: { value: "<p>Changed <strong>content</strong></p>" } });
         await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "published");
         await user.click(screen.getByRole("button", { name: "Update Blog" }));
-        await screen.findByRole("heading", { name: "Updated blog", level: 3 });
+        await screen.findByRole("heading", { name: "Updated blog", level: 2 });
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
         expect(remote[0]).toMatchObject({
             _id: id, slug: "first-blog", status: "published", content: "<p>Changed <strong>content</strong></p>",

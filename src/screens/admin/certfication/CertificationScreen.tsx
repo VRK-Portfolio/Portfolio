@@ -1,7 +1,7 @@
 'use client';
-import Modal from "@/components/ui/modal/Modal";
+import { Modal } from "@/components/admin/ui/AdminUI";
 import { useState } from "react";
-import CertificationComponent from "@/components/site/certifications/Certification";
+import { CertificationsList } from "@/components/admin/content/ContentLists";
 import AddEditCertification from "@/components/admin/certficiation/AddEditCertification";
 
 const CertificationScreen = () => {
@@ -19,7 +19,7 @@ const CertificationScreen = () => {
 
     return (
         <>
-            <CertificationComponent modalOpen={(id?: string) => setOpenModal({ isOpen: true, mode: id ? 'edit' : 'add', certificationId: id ?? null })} type="admin" />
+            <CertificationsList modalOpen={(id?: string) => setOpenModal({ isOpen: true, mode: id ? 'edit' : 'add', certificationId: id ?? null })} />
 
             {
                 isOpenModal.isOpen && (
