@@ -6,6 +6,7 @@ import { BlogModel } from "@/models/blogs.model";
 import { invalidatePublicData } from "@/libs/public-cache";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
+import { getPublishedBlog } from "@/libs/public-data";
 
 type BlogContext = { params: Promise<{ id: string }> };
 
@@ -66,16 +67,19 @@ export const GET = async(_request: Request, { params }: BlogContext): Promise<Ne
     try {
         const { id } = await params;
 
-        await connectDB();
-        const blog = await BlogModel.findOne({ slug: id}).populate("skills").lean();
+        const blog = await getPublishedBlog(id);
         if (!blog) {
-            return NextResponse.json({ success: false, error: "Blog not found" }, { status: 404 });
+            return NextResponse.json({ success: false, error: "Blog not found" }, {
+                status: 404, headers: { "Cache-Control": "no-store" },
+            });
         }
-        return NextResponse.json({ success: true, data: blog, message: "Blog fetched successfully" });
+        return NextResponse.json({ success: true, data: blog, message: "Blog fetched successfully" }, {
+            headers: { "Cache-Control": "public, max-age=0, must-revalidate" },
+        });
     } catch (error) {
         return NextResponse.json({
             success: false,
             error: error instanceof Error ? error.message : "Failed to fetch blog",
-        }, { status: 500 });
+        }, { status: 500, headers: { "Cache-Control": "no-store" } });
     }
 };

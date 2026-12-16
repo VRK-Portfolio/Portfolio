@@ -8,12 +8,12 @@ describe("robots.txt", () => {
         await BasicInfoModel.create({ ...basicInfoMock[0], website_url: "https://portfolio.example/" });
     });
 
-    test("allows public pages, excludes private routes, and advertises the sitemap", async () => {
+    test("allows public discovery and reading noindex directives while excluding APIs", async () => {
         expect(await robots()).toEqual({
             rules: {
                 userAgent: "*",
                 allow: "/",
-                disallow: ["/admin", "/login", "/api"],
+                disallow: ["/api"],
             },
             sitemap: "https://www.vijayrameshkumar.dev/sitemap.xml",
         });

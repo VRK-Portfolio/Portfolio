@@ -126,7 +126,7 @@ export function ExperienceList({ modalOpen }: ListProps) {
 export function BlogsList({ modalOpen, onDelete, isDeleting, deletingId, deleteError }: ListProps & {
     onDelete: (id: string) => void; isDeleting: boolean; deletingId?: string; deleteError?: string;
 }) {
-    const { blogs, isLoading, isError, error } = useBlogListing();
+    const { blogs, isLoading, isError, error } = useBlogListing(undefined, true);
     return (
         <ContentPage title="Blog articles" description="Create thoughtful content and manage your drafts and published articles." action="New Blog" onAdd={() => modalOpen()}
             isLoading={isLoading} error={isError ? error?.message || "Failed to load blogs." : undefined} empty={!blogs?.length}>

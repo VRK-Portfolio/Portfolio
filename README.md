@@ -172,8 +172,31 @@ unpublishing and skill names populated into articles. The next request blocks fo
 fresh data rather than returning stale content after an admin change.
 Direct MongoDB changes rely on time-based revalidation and may briefly serve
 previous data while refreshing. Dates are validated again after cache deserialization.
-The supported `unstable_cache` API keeps the current dynamic-route configuration;
-migrating to `use cache` would require enabling Cache Components across the app.
+Public HTML and React Server Component payloads use 60-second incremental static
+regeneration, including blog pages generated on their first request. The sitemap
+shares the published-blog data cache and its invalidation tag. Publishing,
+unpublishing, deletion, and profile edits invalidate dependent page caches.
+The existing `unstable_cache` API is retained for compatibility; migrating to its
+recommended replacement, `use cache`, requires enabling Cache Components across
+the app.
+
+Public `GET /api/blogs` (including `X-Recent`) and `GET /api/blogs/[slug]`
+reuse those tagged reads and return only published posts. HTTP responses require
+revalidation rather than a separate CDN stale-while-revalidate window, so they
+cannot outlive tag invalidation. `Vary: X-Recent` separates listing variants.
+Admin readers use authenticated `GET /api/blogs?scope=admin`, a separate React
+Query key, and `private, no-store` responses to keep drafts out of public caches.
+Missing-article and error API responses use `no-store`. Already-open tabs retain the
+existing five-minute client freshness window; invalidation affects subsequent
+server reads, not content already displayed in another browser.
+
+Next.js caches optimized images for at least 24 hours (or longer if the source
+requires it), negotiates AVIF/WebP, and serves responsive portrait sizes. Uploaded
+images have unique URLs; replace an image with a new upload rather than overwriting
+its URL, since image caches cannot be tag-invalidated. Inline article images use
+their source host's cache policy. Do not add a separate HTML/API CDN cache without
+wiring its purge behavior to publishing, deletion, and unpublishing. Multi-instance
+self-hosting requires a shared Next.js cache handler and coordinated invalidation.
 
 ## SEO audit improvements
 
@@ -194,9 +217,13 @@ and work outside the application; code changes cannot guarantee audit scores.
 
 [`src/app/robots.ts`](./src/app/robots.ts) serves `/robots.txt` using Next.js
 metadata routing. All crawlers may access public pages, including blogs;
-`/admin`, `/login`, and `/api` paths are disallowed.
+`/api` paths are disallowed. Admin and login URLs are deliberately not blocked
+in robots.txt, so crawlers can read their `noindex, nofollow` metadata and
+`X-Robots-Tag` response headers. Blocking crawling would prevent search engines
+from seeing those indexing exclusions. Admin authentication is unchanged.
 These rules are advisory, not access control or guaranteed removal from search
-results. Existing authentication remains unchanged.
+results. Login and admin metadata additionally use `noindex, nofollow`.
+About and Contact declare their own sharing titles, descriptions, and URLs.
 
 [`src/app/sitemap.ts`](./src/app/sitemap.ts) serves `/sitemap.xml`, containing
 the homepage, About, Contact, blog listing, and all currently published blogs, never drafts, admin, login,
@@ -216,6 +243,7 @@ Each public content component renders its own JSON-LD script through
 there is no page-level schema aggregator or separate database query for schema.
 Basic Info describes the person, website, and profile page. Skills, Experience,
 and Certifications emit separate scripts linked to the same person ID.
+Their section URLs point to the matching anchors on About.
 Recent Blogs describes exactly the visible published cards with a Blog and
 ordered ItemList; the full listing also includes CollectionPage and breadcrumbs.
 Blog Detail emits BlogPosting and breadcrumbs inside the loaded article.

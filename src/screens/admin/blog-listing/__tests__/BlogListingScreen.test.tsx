@@ -34,7 +34,7 @@ describe("Admin blog CRUD workflows", () => {
             if (url === "/api/upload") {
                 return Response.json({ fileUrl: "https://portfolio.public.blob.vercel-storage.com/uploads/cover.png" });
             }
-            if (url === "/api/blogs" && (!init?.method || init.method === "GET")) {
+            if (url === "/api/blogs?scope=admin" && (!init?.method || init.method === "GET")) {
                 return Response.json({ success: true, data: remote });
             }
             if (init?.method === "DELETE") {
@@ -122,5 +122,14 @@ describe("Admin blog CRUD workflows", () => {
         expect(screen.getByRole("dialog")).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Blog content" })).toHaveValue("<p>Original rich content</p>");
         expect(remote).toEqual([]);
+    });
+
+    test("does not reuse a public related-blog cache whose slug is admin", async () => {
+        remote = [{ _id: id, title: "Private draft", slug: "private-draft", category: "Frontend", content: "<p>Draft</p>", status: "draft" }];
+        const { queryClient } = renderWithQueryClient(<BlogListingScreen />);
+        queryClient.setQueryData(["blogListing", "admin"], []);
+        expect(await screen.findByRole("heading", { name: "Private draft" })).toBeVisible();
+        expect(queryClient.getQueryData(["blogListing", "admin"])).toEqual([]);
+        expect(fetchMock).toHaveBeenCalledWith("/api/blogs?scope=admin", expect.objectContaining({ cache: "no-store" }));
     });
 });

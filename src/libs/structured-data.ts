@@ -28,8 +28,8 @@ function sectionStructuredData(id: string, name: string, person: JsonLd): JsonLd
     return graph([
         { "@type": "Person", "@id": personId, ...person },
         {
-            "@type": "WebPageElement", "@id": absoluteUrl(`/#${id}`), name,
-            isPartOf: { "@id": homeUrl }, about: { "@id": personId },
+            "@type": "WebPageElement", "@id": absoluteUrl(`/about#${id}`), name,
+            isPartOf: { "@id": absoluteUrl("/about") }, about: { "@id": personId },
         },
     ]);
 }

@@ -9,6 +9,10 @@ import { htmlToPlainText, truncateText } from "@/libs/utils";
 
 type BlogPageProps = { params: Promise<{ id: string }> };
 
+export function generateStaticParams() {
+    return [];
+}
+
 export async function generateMetadata({ params }: BlogPageProps): Promise<Metadata> {
     const { id } = await params;
     const blog = await getPublishedBlog(id);

@@ -6,6 +6,7 @@ import "./../styles/portfolio.css";
 export const metadata: Metadata = {
   title: "Sign in | Vijay Rameshkumar",
   description: "Sign in to manage your professional profile and technical writing.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

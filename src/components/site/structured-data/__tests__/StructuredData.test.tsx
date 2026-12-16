@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import StructuredData from "../StructuredData";
-import { blogDetailStructuredData } from "@/libs/structured-data";
+import { blogDetailStructuredData, skillsStructuredData } from "@/libs/structured-data";
 
 const post = {
     title: "A published post", slug: "published-post", category: "Development",
@@ -10,6 +10,14 @@ const post = {
 };
 
 describe("Component JSON-LD scripts", () => {
+    test("links professional sections to their actual About page anchors", () => {
+        expect(skillsStructuredData([{ name: "React" }])["@graph"]).toContainEqual(expect.objectContaining({
+            "@type": "WebPageElement",
+            "@id": "https://www.vijayrameshkumar.dev/about#Skills",
+            isPartOf: { "@id": "https://www.vijayrameshkumar.dev/about" },
+        }));
+    });
+
     test("escapes stored content while preserving its value in valid JSON", () => {
         const title = '</script><script>alert("injected")</script>';
         const { container } = render(<StructuredData data={blogDetailStructuredData({ ...post, title })} />);

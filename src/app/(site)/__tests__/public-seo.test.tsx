@@ -7,6 +7,8 @@ import { mockBlogListingData } from "@/mocks/recent-blogs";
 import RootLayout from "../layout";
 import Home from "../page";
 import About from "../about/page";
+import { generateMetadata as aboutMetadata } from "../about/page";
+import { generateMetadata as contactMetadata } from "../contact/page";
 import { generateMetadata as listingMetadata } from "../blogs/page";
 import BlogPage, { generateMetadata as articleMetadata } from "../blogs/[id]/page";
 import { getHomepageData, getPublicProfile, getPublishedBlog, getPublishedBlogs } from "@/libs/public-data";
@@ -37,6 +39,18 @@ beforeEach(() => {
 });
 
 describe("Public SEO rendering and page metadata", () => {
+    test.each([
+        [aboutMetadata, "About", "/about"],
+        [contactMetadata, "Contact", "/contact"],
+    ])("uses page-specific sharing metadata rather than the homepage URL: %s", async (generateMetadata, title, path) => {
+        const metadata = await generateMetadata();
+        expect(metadata.openGraph).toMatchObject({
+            title, url: `https://www.vijayrameshkumar.dev${path}`,
+            images: [{ url: basicInfoMock[0].avatar_url, alt: basicInfoMock[0].name }],
+        });
+        expect(metadata.twitter).toMatchObject({ title, description: metadata.description });
+    });
+
     test("renders the professional identity, profile links, and writing without project showcases before hydration", async () => {
         const element = await RootLayout({ children: await Home(), params: Promise.resolve({}) });
         const document = new DOMParser().parseFromString(renderToStaticMarkup(element), "text/html");

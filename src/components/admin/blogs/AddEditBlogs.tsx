@@ -161,7 +161,7 @@ const BlogForm = ({ modalState, setModalState, initialValues }: AddEditBlogsProp
 };
 
 const AddEditBlogs = ({ modalState, setModalState }: AddEditBlogsProps) => {
-    const { blogs, isLoading, isError, error } = useBlogListing();
+    const { blogs, isLoading, isError, error } = useBlogListing(undefined, true);
     if (!modalState.isOpen) return null;
     const current = blogs?.find(blog => blog._id === modalState.blogId);
     if (modalState.mode === 'edit') {

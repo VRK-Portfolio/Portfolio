@@ -6,6 +6,7 @@ import AdminShell from "@/components/admin/layout/AdminShell";
 export const metadata: Metadata = {
   title: "Vijay Rameshkumar | Admin Panel | Portfolio",
   description: "Full Stack Software Engineer with expertise in building scalable web applications",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

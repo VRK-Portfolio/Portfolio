@@ -68,6 +68,7 @@ const BasicInfoBanner = ({className}: {className?: string}) => {
                 alt={basicInfo ? `${basicInfo.name}, frontend engineer` : "Portfolio portrait"}
                 width={420}
                 height={490}
+                sizes="(max-width: 355px) 90vw, (max-width: 850px) 320px, (max-width: 1023px) 40vw, 420px"
                 loading="eager"
                 fetchPriority="high"
             />
