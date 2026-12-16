@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import Button from "@/block/ui/button/Button";
 import Badge from "@/block/ui/badge/Badge";
 import { ChatErrorResponseSchema, ChatResponseSchema, type ChatBlog } from "@/@types/Chat.types";
 import { CHAT_PROVIDER_LABELS, type PublicChatSettings } from "@/@types/ChatSettings.types";
@@ -142,7 +141,7 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                       <button
                         ref={toggleRef}
                         type="button"
-                        className={`cmp-footer__chat-toggle ${isLauncherDocked ? "cmp-footer__chat-toggle--docked" : ""}`}
+                        className={`studio-button cmp-footer__chat-toggle ${isLauncherDocked ? "cmp-footer__chat-toggle--docked" : ""}`}
                         aria-expanded={isChatOpen}
                         aria-controls="footer-chat"
                         onClick={() => isChatOpen ? closeChat() : setIsChatOpen(true)}
@@ -162,14 +161,21 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                         if (event.key === "Escape") closeChat();
                     }}
                 >
-                    <div className="flex items-center justify-between gap-4">
-                        <h2 id="footer-chat-title" className="text-lg font-semibold">Portfolio assistant</h2>
-                        <Button variant="ghost" onClick={closeChat} aria-label="Close chatbot">
-                            <X className="size-4" aria-hidden="true" />
-                        </Button>
+                    <div className="cmp-footer__chat-heading">
+                        <div>
+                            <p className="cmp-footer__chat-eyebrow">Profile / AI assistant</p>
+                            <h2 id="footer-chat-title">Portfolio assistant</h2>
+                        </div>
+                        <button type="button" className="cmp-footer__chat-close" onClick={closeChat} aria-label="Close chatbot">
+                            <X size={18} aria-hidden="true" />
+                        </button>
                     </div>
-                    <p className="cmp-footer__hint">Ask about my skills, experience, certifications, or writing. AI answers may be inaccurate.</p>
+                    <p className="cmp-footer__hint">Ask about my skills, experience, certifications, or writing.</p>
                     <div ref={logRef} className="cmp-footer__messages" role="log" aria-label="Chat messages">
+                        {messages.length === 0 && !isSending && <div className="cmp-footer__chat-empty">
+                            <span className="cmp-footer__chat-mark" aria-hidden="true">vr<span>.</span></span>
+                            <p>Start with a question.</p>
+                        </div>}
                         {messages.map((message, index) => (
                             <div key={index} className="cmp-footer__exchange">
                                 <p className="cmp-footer__message cmp-footer__message--user">
@@ -201,7 +207,7 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                             </div>
                         ))}
                     </div>
-                    <p role="status">{isSending ? "Thinking..." : ""}</p>
+                    <p role="status" className="cmp-footer__chat-status">{isSending ? "Thinking..." : ""}</p>
                     {error && <p role="alert" className="cmp-footer__error">{error}</p>}
                     <form onSubmit={sendMessage} className="cmp-footer__form">
                         <label htmlFor="footer-chat-prompt" className="sr-only">Your question</label>
@@ -214,10 +220,11 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                             disabled={isSending}
                             required
                         />
-                        <Button type="submit" disabled={isSending || !prompt.trim()} aria-label="Send question">
-                            <Send className="size-4" aria-hidden="true" />
-                        </Button>
+                        <button type="submit" disabled={isSending || !prompt.trim()} aria-label="Send question">
+                            <Send size={18} aria-hidden="true" />
+                        </button>
                     </form>
+                    <p className="cmp-footer__chat-disclaimer">AI answers may be inaccurate.</p>
                     {modelConfig && <div className="cmp-footer__model" role="group" aria-label="Chat model configuration">
                         <Badge className="cmp-footer__model-badge">
                             <span className="sr-only">LLM provider:</span>

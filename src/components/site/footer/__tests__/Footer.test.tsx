@@ -99,6 +99,8 @@ describe("Footer", () => {
         const toggle = screen.getByRole("button", { name: "Chat with me" });
         await user.click(toggle);
         expect(toggle).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByText("Start with a question.")).toBeVisible();
+        expect(screen.getByText("AI answers may be inaccurate.")).toBeVisible();
         expect(screen.getByRole("textbox", { name: "Your question" })).toHaveFocus();
         expect(screen.getByRole("button", { name: "Send question" })).toBeDisabled();
         await user.keyboard("{Escape}");
@@ -179,6 +181,7 @@ describe("Footer", () => {
         expect(answer.parentElement).toHaveClass("cmp-footer__message", "cmp-footer__message--assistant");
         expect(screen.getByText("What are your skills?")).toHaveClass("cmp-footer__message", "cmp-footer__message--user");
         expect(input).toHaveValue("");
+        expect(screen.queryByText("Start with a question.")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Close chatbot" }));
         await user.click(screen.getByRole("button", { name: "Chat with me" }));
         expect(screen.getByRole("log")).toHaveTextContent("What are your skills?");
