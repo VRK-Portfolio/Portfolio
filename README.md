@@ -31,7 +31,8 @@ editorial layouts, and matching light/dark themes. Its routes are:
 The site presents a professional profile, not freelance services or a personal
 project showcase. Project case studies, the architecture demo, and engagement
 pitches are removed. The homepage uses the saved name, bio, and portrait;
-the portrait appears only on Home, while About focuses on the full biography
+the portrait is capped at 300px wide on Home above 850px and is hidden with its loading
+placeholder on smaller screens, while About focuses on the full biography
 and career details. Published articles and
 saved profile content are not rewritten. Search and social descriptions use the
 saved professional bio instead of the legacy project-oriented `meta_description`.
@@ -42,6 +43,13 @@ focus to its toggle on Escape. A skip link targets the main content. Entrance
 animations and hover transitions respect reduced motion. Existing homepage
 section URLs for skills, experience, and certifications now live under `/about`
 (for example, `/about#Skills`).
+
+The homepage hero has a full-width theme-aware blue/teal glow and fading grid,
+beyond the centered text and portrait container,
+built with CSS rather than video, canvas, or extra JavaScript. Only the background
+drifts gently; the headline and portrait appear immediately without a fade-in.
+Reduced-motion preferences keep the background static.
+Both layers fade out gradually at the bottom, blending into the next section.
 
 Public layout styling is scoped through `portfolio.css`; login reuses those
 theme tokens while the admin workspace retains its separate theme. Contact links only to the saved LinkedIn and GitHub profiles,
@@ -81,7 +89,7 @@ inspired by `personal-audit-frontend`: a compact full-width header, a dark navy
 collapsible navigation rail, blue-gray page surfaces, structured white panels,
 and consistent rounded-rectangle controls. Navigation separates content,
 configuration, and planned sections. Mobile uses a fixed bottom navigation bar with a "More" menu for
-profile, certifications, and chatbot settings. Editors use accessible scrollable
+profile, certifications, and chatbot settings. Compact content editors use accessible scrollable
 dialogs, presented as bottom sheets on small screens.
 The dashboard displays live content counts, an article library, published/draft
 totals and publishing progress derived from saved articles, and links to each editor;
@@ -108,11 +116,38 @@ the theme is imported only by the admin root layout through
 `src/app/styles/admin.css`. Public pages and login do not import the admin theme.
 HeroUI v3 needs no provider or Tailwind plugin.
 
+All admin forms, including sign-in, use HeroUI inputs, labels, validation
+messages, and buttons. Selects use keyboard-accessible HeroUI listboxes;
+skill/current-position checkboxes and the chat-visibility switch use controlled
+values so React Hook Form and saved payloads stay in sync. The editor uses
+HeroUI toolbar controls, tooltips, and an image-options popover around TipTap.
+The native file picker remains underneath the HeroUI upload card.
+
+Admin forms use a light slate-and-blue palette, consistent field padding, and
+integrated image-upload cards. Profile pictures, favicons, skill icons, blog
+covers, and editor images show saved or locally selected previews alongside
+the upload action and filename. Profile and skill images upload on Save;
+blog cover and editor images upload immediately, with pending/error feedback.
+Replacing an image keeps the existing upload and save endpoints. Blog covers
+can also be removed from their upload card.
+
+Blog creation opens a dedicated writing studio at `/admin/blogs/new`, not a
+modal; existing articles open at `/admin/blogs/[id]/edit`. The studio pairs a
+large headline and rich-text canvas with a settings sidebar for draft/published
+status, category, author, editable auto-generated slug, and optional skills.
+Live word/read-time counts, a three-step story checklist, and switchable writing
+prompts make the workspace more guided without changing saved article content.
+Cover and inline uploads retain their preview and error handling. Save Draft,
+Publish Blog, and Update Blog use the existing APIs and return to the article
+library only after success. Unsaved changes warn before reload or link-based
+navigation; leaving is blocked while a save or upload is pending.
+
 ## Login
 
 The login screen follows the public editorial design: the shared wordmark,
 neutral backgrounds, blue accents, thin dividers, and a responsive sign-in panel.
 It shares the public theme toggle and restores the saved light/dark preference.
+Its HeroUI controls reuse the editorial palette without importing the admin theme.
 Inputs have associated labels, password-manager autocomplete, 16px text, and
 inline validation. Submission keeps the existing authentication endpoint and
 dashboard destination, disables duplicate requests while pending, and announces

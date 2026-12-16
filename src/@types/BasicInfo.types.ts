@@ -49,3 +49,8 @@ export const BasicInfoSchema = z.object({
 })
 
 export type BasicInfoType = z.infer<typeof BasicInfoSchema>;
+
+export type BasicInfoFormValues = Omit<BasicInfoType, "avatar_url" | "favicon_url"> & {
+    avatar_url: string | FileList;
+    favicon_url: string | FileList;
+};

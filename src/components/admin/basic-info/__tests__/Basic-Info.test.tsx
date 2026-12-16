@@ -77,6 +77,8 @@ describe("BasicInfoComponent", () => {
         rerender(<BasicInfoComponent />);
 
         await waitFor(() => expect(getInput("name")).toHaveValue(basicInfoMock[0].name));
+        expect(screen.getByRole("img", { name: "Profile Picture preview" })).toHaveProperty("src", new URL(basicInfoMock[0].avatar_url, "http://localhost:3000").href);
+        expect(screen.getByRole("img", { name: "Favicon preview" })).toHaveProperty("src", new URL(basicInfoMock[0].favicon_url, "http://localhost:3000").href);
         for (const field of ["email", "phone", "address", "about_me", "bio", "website_url", "linked_in_url", "github_url"] as const) {
             expect(getInput(field)).toHaveValue(basicInfoMock[0][field]);
         }
@@ -135,6 +137,8 @@ describe("BasicInfoComponent", () => {
         render(<BasicInfoComponent />);
         await user.upload(getInput("avatar_url"), avatar);
         await user.upload(getInput("favicon_url"), favicon);
+        await waitFor(() => expect(screen.getByRole("img", { name: "Profile Picture preview" })).toHaveAttribute("src", expect.stringMatching(/^data:image\/png/)));
+        await waitFor(() => expect(screen.getByRole("img", { name: "Favicon preview" })).toHaveAttribute("src", expect.stringMatching(/^data:image\/svg\+xml/)));
 
         await user.click(screen.getByRole("button", { name: "Save" }));
 

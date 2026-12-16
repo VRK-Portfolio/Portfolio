@@ -1,9 +1,11 @@
-.cmp-login { --login-error: #9e1b30; width: 100%; max-width: 440px; padding: clamp(1.5rem, 4vw, 2.75rem); background: var(--studio-card); border: 1px solid var(--studio-line); border-radius: 8px; }
+@import "@heroui/styles";
+
+.cmp-login { --login-error: #9e1b30; --accent: var(--studio-accent); --focus: var(--studio-accent); --field-background: var(--background); --field-foreground: var(--foreground); --field-placeholder: var(--studio-muted); width: 100%; max-width: 440px; padding: clamp(1.5rem, 4vw, 2.75rem); background: var(--studio-card); border: 1px solid var(--studio-line); border-radius: 8px; }
 .cmp-login h1 { margin-block: 1.25rem 1rem; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.06em; }
 .cmp-login h1 span { color: var(--studio-accent); font-size: inherit; }
 .cmp-login .studio-eyebrow { font-size: 12px; }
 .cmp-login__intro { margin-bottom: 2rem; color: var(--studio-muted); font-size: 14px; line-height: 1.8; }
-.cmp-login__field { margin-bottom: 1.5rem; }
+.cmp-login__field { gap: 0; margin-bottom: 1.5rem; }
 .cmp-login__field label { display: block; margin-bottom: 0.5rem; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .cmp-login__field input { display: block; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0.75rem; border: 1px solid var(--studio-line); border-radius: 5px; background: var(--background); color: var(--foreground); font-family: inherit; font-size: 16px; line-height: 1.5; }
 .cmp-login__field input::placeholder { color: var(--studio-muted); opacity: 1; }

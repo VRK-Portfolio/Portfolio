@@ -1,5 +1,5 @@
 import { CertificationType } from "@/@types/Certification.types";
-import { Badge, Button, Input } from "@/components/admin/ui/AdminUI";
+import { Badge, Button, Form, Input } from "@/components/admin/ui/AdminUI";
 import { useAddCertification, useCertifications, useUpdateCertifications } from "@/hooks/useCertifications";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -121,7 +121,7 @@ const AddEditCertification = ({ modalState, setModalState }: AddEditCertificatio
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <Form onSubmit={handleSubmit(onSubmit)}>
             {error?.message && <p className="form-error text-red-500 mb-2">{error.message}</p>}
             
             <Input 
@@ -205,7 +205,7 @@ const AddEditCertification = ({ modalState, setModalState }: AddEditCertificatio
                     {mode === 'edit' ? 'Update Certification' : 'Submit'}
                 </Button>
             </div>
-        </form>
+        </Form>
     );
 };
 

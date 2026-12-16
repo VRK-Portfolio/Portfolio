@@ -1,0 +1,60 @@
+.blog-studio { min-width: 0; }
+.blog-studio__header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-bottom: 32px; }
+.blog-studio__back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 24px; color: #64748b; font-size: 12px; }
+.blog-studio__back:hover { color: #1d4ed8; }
+.blog-studio__header .admin-eyebrow { display: flex; align-items: center; gap: 8px; color: #1d4ed8; }
+.blog-studio__header h1 { margin: 0; color: #18243b; font-size: clamp(26px, 2.8vw, 36px); font-weight: 650; letter-spacing: -.045em; line-height: 1.2; text-wrap: balance; }
+.blog-studio__header h1 + p { margin: 12px 0 0; color: #64748b; font-size: 13px; line-height: 1.7; }
+.blog-studio__save { display: grid; flex-shrink: 0; justify-items: end; gap: 10px; }
+.blog-studio__save > span { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 11px; }
+.blog-studio__layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; align-items: start; gap: 24px; }
+.blog-studio__paper { min-width: 0; padding: 28px; border: 1px solid #dce3ed; border-radius: 16px; background: #fff; box-shadow: 0 8px 32px #18243b05; }
+.blog-studio__paper-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid #edf0f5; color: #64748b; font-size: 11px; font-variant-numeric: tabular-nums; }
+.blog-studio__paper-heading > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-weight: 500; }
+.blog-studio__title { margin: 24px 0; }
+.blog-studio__title textarea { display: block; width: 100%; min-height: 100px; padding: 8px 0; border: 0; border-radius: 0; background: #fff; color: #18243b; font-family: inherit; font-size: clamp(28px, 2.8vw, 38px); font-weight: 600; letter-spacing: -.04em; line-height: 1.3; resize: vertical; box-shadow: none; }
+.blog-studio__title textarea::placeholder { color: #94a3b8; opacity: 1; }
+.blog-studio__title textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 6px; border-radius: 4px; }
+.blog-studio__content-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 32px 0 12px; }
+.blog-studio__content-heading h2 { margin: 0; color: #334155; font-size: 13px; font-weight: 600; }
+.blog-studio__content-heading > span { color: #64748b; font-size: 11px; }
+.blog-studio__paper .rich-text-editor { margin-bottom: 0; border-radius: 10px; }
+.blog-studio__paper .rich-text-editor__content { min-height: 420px; padding: 24px; font-size: 15px; line-height: 1.9; }
+.blog-studio__paper-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0f5; color: #64748b; font-size: 11px; }
+.blog-studio__aside { position: sticky; top: 88px; display: grid; min-width: 0; gap: 16px; }
+.blog-studio__panel { min-width: 0; padding: 20px; border: 1px solid #dce3ed; border-radius: 12px; background: #fff; }
+.blog-studio__panel-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #58739b; }
+.blog-studio__panel-heading h2, .blog-studio__legend { margin: 0; color: #334155; font-size: 13px; font-weight: 600; }
+.blog-studio__panel-heading > span { margin-left: auto; color: #64748b; font-size: 11px; font-variant-numeric: tabular-nums; }
+.blog-studio__panel > p { margin: 0 0 20px; color: #64748b; font-size: 12px; line-height: 1.7; }
+.blog-studio__status { display: grid; gap: 8px; margin-bottom: 20px; color: #334155; font-size: 13px; font-weight: 600; }
+.blog-studio__panel .admin-field { margin-bottom: 20px; }
+.blog-studio__panel .admin-field:last-of-type { margin-bottom: 12px; }
+.blog-studio .blog-studio__hint { margin: 8px 0 0; color: #64748b; font-size: 11px; line-height: 1.7; }
+.blog-studio__skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.blog-studio__skills .checkbox__content { min-width: 0; gap: 8px; padding: 8px 10px; border: 1px solid #dce3ed; border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.blog-studio__skills .checkbox__content:hover { border-color: #93b4ee; }
+.blog-studio__skills .checkbox[data-selected="true"] .checkbox__content { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+.blog-studio__checklist { background: #f8fbff; }
+.blog-studio__checklist .progress-bar__track { height: 5px; background: #e2e8f0; }
+.blog-studio__checklist ul { display: grid; gap: 12px; margin: 20px 0; padding: 0; list-style: none; }
+.blog-studio__checklist li { display: flex; align-items: center; gap: 10px; color: #64748b; font-size: 12px; }
+.blog-studio__checklist li[data-complete="true"] { color: #166534; }
+.blog-studio__spark { padding: 20px; border: 1px solid #eadfc4; border-radius: 12px; background: #fffaf0; }
+.blog-studio__spark > span { display: flex; align-items: center; gap: 8px; color: #805c1a; font-size: 12px; font-weight: 600; }
+.blog-studio__spark > p { margin: 14px 0 18px; color: #715f42; font-size: 13px; line-height: 1.8; }
+.blog-studio__spark > button { display: inline-flex; min-height: 36px; align-items: center; gap: 8px; padding: 4px 0; color: #805c1a; font-size: 12px; font-weight: 600; cursor: pointer; }
+.blog-studio__spark > button:hover { color: #4d350c; text-decoration: underline; }
+@media (max-width: 1279px) {
+    .blog-studio__layout { grid-template-columns: minmax(0, 1fr); }
+    .blog-studio__aside { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 639px) {
+    .blog-studio__header { gap: 20px; margin-bottom: 24px; }
+    .blog-studio__save { width: 100%; grid-template-columns: 1fr auto; align-items: center; justify-items: start; }
+    .blog-studio__paper { padding: 20px 16px; border-radius: 12px; }
+    .blog-studio__paper .rich-text-editor__content { min-height: 320px; padding: 16px; }
+    .blog-studio__aside { grid-template-columns: minmax(0, 1fr); }
+    .blog-studio__back { margin-bottom: 20px; }
+    .blog-studio__spark > button { min-height: 44px; }
+}

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { BlogListingType, BlogWriteType } from "@/@types/Blogs.types";
-import AddEditBlogs, { BlogModalState } from "../AddEditBlogs";
+import AddEditBlogs from "../AddEditBlogs";
 
 type Callbacks = { onSuccess: () => void; onError: (error: Error) => void };
 const hooks = vi.hoisted(() => ({
@@ -38,11 +38,11 @@ const blog: BlogListingType = {
     author: "Existing author", coverImage: "/images/existing.png",
     skills: [{ _id: "507f1f77bcf86cd799439021", name: "React" }],
 };
-const addState: BlogModalState = { isOpen: true, mode: "add", blogId: null };
-const editState: BlogModalState = { isOpen: true, mode: "edit", blogId: blog._id };
-const renderForm = (modalState = addState) => {
-    const setModalState = vi.fn();
-    return { ...render(<AddEditBlogs modalState={modalState} setModalState={setModalState} />), setModalState };
+const addState = undefined;
+const editState = blog._id;
+const renderForm = (blogId: string | undefined = addState) => {
+    const onClose = vi.fn();
+    return { ...render(<AddEditBlogs blogId={blogId} onClose={onClose} />), onClose };
 };
 const fillForm = async () => {
     const user = userEvent.setup();
@@ -60,23 +60,60 @@ describe("Blog add/edit form", () => {
         hooks.createBlog.mockReset();
         hooks.updateBlog.mockReset();
     });
-    afterEach(() => vi.unstubAllGlobals());
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    test("guides writing with a live checklist, word count and non-destructive inspiration", async () => {
+        renderForm();
+        expect(screen.getByRole("progressbar", { name: "Story readiness" })).toHaveAttribute("aria-valuenow", "0");
+        expect(screen.getByText("0 words / 0 min read")).toBeInTheDocument();
+        const prompt = screen.getByText("What did you learn the hard way that could save someone else an afternoon?");
+        fireEvent.click(screen.getByRole("button", { name: "Try another spark" }));
+        expect(prompt).toHaveTextContent("Take one small engineering decision.");
+        expect(screen.getByRole("textbox", { name: "Blog content" })).toHaveValue("");
+        await fillForm();
+        expect(screen.getByRole("progressbar", { name: "Story readiness" })).toHaveAttribute("aria-valuenow", "3");
+        expect(screen.getByText("3 words / 1 min read")).toBeInTheDocument();
+        expect(hooks.createBlog).not.toHaveBeenCalled();
+    });
+
+    test("protects unsaved changes on cancel, links and browser unload", async () => {
+        const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+        const { onClose, unmount } = renderForm();
+        fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "An unsaved idea" } });
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(onClose).not.toHaveBeenCalled();
+        expect(fireEvent.click(screen.getByRole("link", { name: "All articles" }))).toBe(false);
+        const unload = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(unload);
+        expect(unload.defaultPrevented).toBe(true);
+        confirm.mockReturnValue(true);
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(onClose).toHaveBeenCalledOnce();
+        unmount();
+        const afterUnmount = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(afterUnmount);
+        expect(afterUnmount.defaultPrevented).toBe(false);
+    });
 
     test("creates a schema-shaped blog and closes only after a successful save", async () => {
-        const { setModalState } = renderForm();
+        const { onClose } = renderForm();
         const user = await fillForm();
         expect(screen.getByRole("textbox", { name: "Slug" })).toHaveValue("new-blog");
         await user.click(screen.getByRole("checkbox", { name: "React" }));
-        await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "published");
-        await user.click(screen.getByRole("button", { name: "Add Blog" }));
+        await user.click(screen.getByRole("button", { name: /Status$/ }));
+        await user.click(screen.getByRole("option", { name: "Published" }));
+        await user.click(screen.getByRole("button", { name: "Publish Blog" }));
         await waitFor(() => expect(hooks.createBlog).toHaveBeenCalledOnce());
         expect(hooks.createBlog.mock.calls[0][0]).toEqual({
             title: "New Blog", slug: "new-blog", category: "Frontend", content: "<p>New rich text</p>",
             skills: [blog.skills?.[0]._id], status: "published", author: "Vijay Rameshkumar", coverImage: "",
         });
-        expect(setModalState).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
         act(() => hooks.createBlog.mock.calls[0][1].onSuccess());
-        expect(setModalState).toHaveBeenCalledWith({ isOpen: false, mode: "add", blogId: null });
+        expect(onClose).toHaveBeenCalledOnce();
     });
 
     test("loads every editable field and updates the selected ID with rich text and skill IDs", async () => {
@@ -85,8 +122,8 @@ describe("Blog add/edit form", () => {
         expect(screen.getByRole("textbox", { name: "Blog content" })).toHaveValue(blog.content);
         expect(screen.getByRole("textbox", { name: "Author" })).toHaveValue(blog.author);
         expect(screen.queryByRole("textbox", { name: "Cover image URL" })).not.toBeInTheDocument();
-        expect(screen.getByRole("img", { name: "Blog cover preview" })).toHaveAttribute("src", blog.coverImage);
-        expect(screen.getByRole("combobox", { name: "Status" })).toHaveValue("published");
+        expect(screen.getByRole("img", { name: "Blog cover preview" })).toHaveProperty("src", new URL(blog.coverImage!, "http://localhost:3000").href);
+        expect(screen.getByRole("button", { name: /Status$/ })).toHaveTextContent("Published");
         expect(screen.getByRole("checkbox", { name: "React" })).toBeChecked();
         fireEvent.change(screen.getByRole("textbox", { name: "Blog content" }), { target: { value: "<p>Updated <strong>content</strong></p>" } });
         fireEvent.click(screen.getByRole("checkbox", { name: "React" }));
@@ -100,54 +137,57 @@ describe("Blog add/edit form", () => {
 
     test("validates required fields and rejects an empty rich-text document", async () => {
         renderForm();
-        fireEvent.click(screen.getByRole("button", { name: "Add Blog" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
         expect(await screen.findByText("Title is required")).toBeInTheDocument();
         expect(screen.getByText("Category is required")).toBeInTheDocument();
         expect(screen.getByText("Blog content is required")).toBeInTheDocument();
         await fillForm();
         fireEvent.change(screen.getByRole("textbox", { name: "Blog content" }), { target: { value: "<p><br></p>" } });
-        fireEvent.click(screen.getByRole("button", { name: "Add Blog" }));
+        fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
         await waitFor(() => expect(screen.getByText("Blog content is required")).toBeInTheDocument());
         expect(hooks.createBlog).not.toHaveBeenCalled();
     });
 
     test("keeps edits after save failures and background listing refreshes", async () => {
-        const { rerender, setModalState } = renderForm(editState);
+        const { rerender, onClose } = renderForm(editState);
         fireEvent.change(screen.getByRole("textbox", { name: "Title" }), { target: { value: "Unsaved title" } });
         hooks.blogs = [{ ...blog }];
-        rerender(<AddEditBlogs modalState={editState} setModalState={setModalState} />);
+        rerender(<AddEditBlogs blogId={editState} onClose={onClose} />);
         expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved title");
         fireEvent.click(screen.getByRole("button", { name: "Update Blog" }));
         await waitFor(() => expect(hooks.updateBlog).toHaveBeenCalledOnce());
         act(() => hooks.updateBlog.mock.calls[0][1].onError(new Error("Save unavailable")));
         expect(screen.getByRole("alert")).toHaveTextContent("Save unavailable");
-        expect(setModalState).not.toHaveBeenCalled();
+        expect(onClose).not.toHaveBeenCalled();
         expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved title");
     });
 
     test("blocks saving during image uploads and disables the editor during saves", () => {
-        const { rerender, setModalState } = renderForm();
+        const { rerender, onClose } = renderForm();
         fireEvent.click(screen.getByRole("button", { name: "Start image upload" }));
-        expect(screen.getByRole("button", { name: "Add Blog" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Save Draft" })).toBeDisabled();
+        expect(fireEvent.click(screen.getByRole("link", { name: "All articles" }))).toBe(false);
+        expect(screen.getByRole("alert")).toHaveTextContent("Please wait for the current save or image upload");
         fireEvent.click(screen.getByRole("button", { name: "Finish image upload" }));
-        expect(screen.getByRole("button", { name: "Add Blog" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Save Draft" })).toBeEnabled();
         hooks.isCreating = true;
-        rerender(<AddEditBlogs modalState={addState} setModalState={setModalState} />);
+        rerender(<AddEditBlogs onClose={onClose} />);
         expect(screen.getByRole("button", { name: "Saving..." })).toBeDisabled();
         expect(screen.getByRole("textbox", { name: "Blog content" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: /Status$/ })).toBeDisabled();
+        expect(screen.getByRole("checkbox", { name: "React" })).toBeDisabled();
     });
 
-    test("handles loading, failed queries, missing blogs and closed forms", () => {
-        const { rerender, setModalState } = renderForm({ ...addState, isOpen: false });
-        expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    test("handles loading, failed queries and missing blogs", () => {
+        const { rerender, onClose } = renderForm(editState);
         hooks.isLoading = true;
-        rerender(<AddEditBlogs modalState={editState} setModalState={setModalState} />);
+        rerender(<AddEditBlogs blogId={editState} onClose={onClose} />);
         expect(screen.getByRole("status")).toHaveTextContent("Loading blog");
         hooks.isLoading = false; hooks.isError = true; hooks.error = new Error("Offline");
-        rerender(<AddEditBlogs modalState={editState} setModalState={setModalState} />);
+        rerender(<AddEditBlogs blogId={editState} onClose={onClose} />);
         expect(screen.getByRole("alert")).toHaveTextContent("Offline");
         hooks.isError = false; hooks.blogs = [];
-        rerender(<AddEditBlogs modalState={editState} setModalState={setModalState} />);
+        rerender(<AddEditBlogs blogId={editState} onClose={onClose} />);
         expect(screen.getByRole("alert")).toHaveTextContent("Blog not found");
     });
 
@@ -161,18 +201,19 @@ describe("Blog add/edit form", () => {
         const file = new File(["cover data"], "cover.png", { type: "image/png" });
         fireEvent.change(input, { target: { files: [file] } });
         expect(screen.getByRole("status")).toHaveTextContent("Uploading cover image");
-        expect(screen.getByRole("button", { name: "Add Blog" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Save Draft" })).toBeDisabled();
         expect(input).toBeDisabled();
         expect(fetchMock).toHaveBeenCalledWith("/api/upload", { method: "POST", body: expect.any(FormData) });
         const body = fetchMock.mock.calls[0][1]?.body;
         expect(body).toBeInstanceOf(FormData);
         if (body instanceof FormData) expect(body.get("file")).toBe(file);
+        await waitFor(() => expect(screen.getByRole("img", { name: "Blog cover preview" })).toHaveAttribute("src", expect.stringMatching(/^data:image\/png/)));
         const url = "https://storage.example.com/cover.png";
         finishUpload?.(Response.json({ fileUrl: url }));
         expect(await screen.findByRole("img", { name: "Blog cover preview" })).toHaveAttribute("src", url);
         expect(input).toHaveValue("");
-        expect(screen.getByRole("button", { name: "Add Blog" })).toBeEnabled();
-        fireEvent.click(screen.getByRole("button", { name: "Add Blog" }));
+        expect(screen.getByRole("button", { name: "Save Draft" })).toBeEnabled();
+        fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
         await waitFor(() => expect(hooks.createBlog).toHaveBeenCalledOnce());
         expect(hooks.createBlog.mock.calls[0][0].coverImage).toBe(url);
     });
@@ -218,7 +259,7 @@ describe("Blog add/edit form", () => {
         });
         expect(await screen.findByRole("alert")).not.toBeEmptyDOMElement();
         expect(screen.getByRole("button", { name: "Update Blog" })).toBeDisabled();
-        expect(screen.getByRole("img", { name: "Blog cover preview" })).toHaveAttribute("src", blog.coverImage);
+        expect(screen.getByRole("img", { name: "Blog cover preview" })).toHaveProperty("src", new URL(blog.coverImage!, "http://localhost:3000").href);
         expect(hooks.updateBlog).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole("button", { name: "Discard failed upload" }));
         fireEvent.click(screen.getByRole("button", { name: "Update Blog" }));

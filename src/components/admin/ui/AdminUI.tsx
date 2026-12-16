@@ -1,12 +1,15 @@
 "use client";
 
-import { Button as HeroButton, Card as HeroCard, Chip, Input as HeroInput, Modal as HeroModal } from "@heroui/react";
+import { Button as HeroButton, Card as HeroCard, Chip, ErrorMessage, Input as HeroInput, Label, Modal as HeroModal } from "@heroui/react";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { ButtonProps } from "@/block/ui/button/Button";
 import type { InputType } from "@/@types/Input.types";
 import type { BadgeProps } from "@/block/ui/badge/Badge";
 import type { CardBodyProps, CardHeadingProps, CardProps } from "@/block/ui/card/Card";
+
+export { Checkbox, Fieldset, Form, Label, ProgressBar, Switch, TextArea } from "@heroui/react";
+export { default as Select } from "@/block/ui/select/Select";
 
 type AdminButtonProps = Omit<ComponentProps<typeof HeroButton>, "variant" | "size" | "children"> &
     Pick<ButtonProps, "variant" | "size" | "children" | "outline" | "rounded" | "disabled">;
@@ -30,10 +33,10 @@ export function Input({ label, error, className = "", register, id, ...props }: 
     const describedBy = [props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
     return (
         <div className={`admin-field ${className}`}>
-            {label && <label htmlFor={inputId} className="admin-field__label">{label}</label>}
+            {label && <Label htmlFor={inputId} className="admin-field__label">{label}</Label>}
             <HeroInput {...register} {...props} id={inputId} fullWidth
                 aria-invalid={error ? true : props["aria-invalid"]} aria-describedby={describedBy} />
-            {error && <p id={errorId} role="alert" className="admin-field__error">{error}</p>}
+            {error && <ErrorMessage id={errorId} className="admin-field__error"><span role="alert">{error}</span></ErrorMessage>}
         </div>
     );
 }

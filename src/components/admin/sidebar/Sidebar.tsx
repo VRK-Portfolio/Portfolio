@@ -142,7 +142,7 @@ const Sidebar = ({className = ''}: {className?: string}) => {
                                                         <span className="cmp-sidebar--link-content"><item.icon className="cmp-sidebar--link-icon" size="20" /><span className="cmp-sidebar--link-text">{item.text}</span></span>
                                                         <span className="cmp-sidebar--soon">Soon</span>
                                                     </span>
-                                                ) : <Link className="cmp-sidebar--link" href={item.href} title={collapsed ? item.text : undefined} aria-label={collapsed ? item.text : undefined} aria-current={pathname === item.href ? "page" : undefined}>
+                                                ) : <Link className="cmp-sidebar--link" href={item.href} title={collapsed ? item.text : undefined} aria-label={collapsed ? item.text : undefined} aria-current={pathname === item.href || pathname?.startsWith(`${item.href}/`) ? "page" : undefined}>
                                                     <span className="cmp-sidebar--link-content">
                                                         <item.icon className="cmp-sidebar--link-icon" size="20" />
                                                         <span className="cmp-sidebar--link-text">{item.text}</span>

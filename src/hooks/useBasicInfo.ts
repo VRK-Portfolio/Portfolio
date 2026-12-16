@@ -1,5 +1,5 @@
 import { ApiGetResponse, ApiPostResponse } from "@/@types/ApiResponse.types";
-import { BasicInfoSchema, BasicInfoType } from "@/@types/BasicInfo.types";
+import { BasicInfoSchema, BasicInfoType, BasicInfoFormValues } from "@/@types/BasicInfo.types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import z from "zod";
 
@@ -32,13 +32,11 @@ export const useUpdateBasicInfo = () => {
     const queryClient = useQueryClient();
 
     const mutation = useMutation({
-        mutationFn: async (data: BasicInfoType) => {
+        mutationFn: async (data: BasicInfoFormValues) => {
             let iconUrl = typeof data.avatar_url === 'string' ? data.avatar_url : '';
             let faviconUrl = typeof data.favicon_url === 'string' ? data.favicon_url : '';
-            const fileList = data.avatar_url as unknown as FileList;
-            const fileToUpload = fileList?.[0];
-            const fileListFavicon = data.favicon_url as unknown as FileList;
-            const fileToUploadFavicon = fileListFavicon?.[0];
+            const fileToUpload = typeof data.avatar_url === 'string' ? undefined : data.avatar_url[0];
+            const fileToUploadFavicon = typeof data.favicon_url === 'string' ? undefined : data.favicon_url[0];
             if(data.favicon_url && fileToUploadFavicon instanceof File) {
                 const uploadForm = new FormData();
                 uploadForm.append('file', fileToUploadFavicon);

@@ -5,6 +5,7 @@ import type { AuthType } from "@/@types/Auth.types";
 import { ArrowRight } from "lucide-react";
 import './login.css';
 import {  useRouter } from "next/navigation";
+import { Button, FieldError, Form, Input, Label, TextField } from "@heroui/react";
 
 const LoginComponent = () => {
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<AuthType>();
@@ -37,10 +38,10 @@ const LoginComponent = () => {
                 <h1 id="login-heading">Sign in<span>.</span></h1>
                 <p className="cmp-login__intro">Use your administrator account to continue.</p>
                 {error && <p className="cmp-login__error" role="alert">{error}</p>}
-                <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting}>
-                    <div className="cmp-login__field">
-                    <label htmlFor="login-email">Email</label>
-                    <input id="login-email" type="email" autoComplete="username" inputMode="email"
+                <Form validationBehavior="aria" onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting}>
+                    <TextField className="cmp-login__field" isInvalid={!!errors.email} validationBehavior="aria">
+                    <Label htmlFor="login-email">Email</Label>
+                    <Input id="login-email" type="email" autoComplete="username" inputMode="email"
                         aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "login-email-error" : undefined}
                         {...register('email',
                         {
@@ -51,11 +52,11 @@ const LoginComponent = () => {
                             }
                         }
                     )} placeholder="you@example.com" />
-                    {errors.email && <p id="login-email-error" className="cmp-login__error" role="alert">{errors.email.message}</p>}
-                    </div>
-                    <div className="cmp-login__field">
-                    <label htmlFor="login-password">Password</label>
-                    <input id="login-password" type="password" autoComplete="current-password"
+                    {errors.email && <FieldError id="login-email-error" className="cmp-login__error"><span role="alert">{errors.email.message}</span></FieldError>}
+                    </TextField>
+                    <TextField className="cmp-login__field" isInvalid={!!errors.password} validationBehavior="aria">
+                    <Label htmlFor="login-password">Password</Label>
+                    <Input id="login-password" type="password" autoComplete="current-password"
                         aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "login-password-error" : undefined}
                         {...register('password', {
                         required: "Password is required",
@@ -64,12 +65,12 @@ const LoginComponent = () => {
                             message: "Password must be at least 8 characters long"
                         },
                     })} placeholder="Enter your password" />
-                    {errors.password && <p id="login-password-error" className="cmp-login__error" role="alert">{errors.password.message}</p>}
-                    </div>
-                    <button className="studio-button cmp-login__submit" type="submit" disabled={isSubmitting}>
+                    {errors.password && <FieldError id="login-password-error" className="cmp-login__error"><span role="alert">{errors.password.message}</span></FieldError>}
+                    </TextField>
+                    <Button className="studio-button cmp-login__submit" type="submit" isDisabled={isSubmitting}>
                         {isSubmitting ? "Signing in\u2026" : "Sign in"} <ArrowRight size={18} aria-hidden="true" />
-                    </button>
-                </form>
+                    </Button>
+                </Form>
         </section>
     )
 }

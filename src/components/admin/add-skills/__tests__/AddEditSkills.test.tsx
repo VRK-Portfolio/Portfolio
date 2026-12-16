@@ -145,6 +145,7 @@ describe("AddEditSkills", () => {
 
         await waitFor(() => expect(screen.getByPlaceholderText("Name")).toHaveValue(skill.name));
         expect(screen.getByPlaceholderText("Category")).toHaveValue(skill.category);
+        expect(screen.getByRole("img", { name: "Skill icon preview" })).toHaveProperty("src", new URL(String(skill.icon), "http://localhost:3000").href);
         expect(screen.getByText("Update Icon (Optional)")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Update Skill" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();
@@ -174,6 +175,7 @@ describe("AddEditSkills", () => {
         renderForm(editModal);
         await waitFor(() => expect(screen.getByPlaceholderText("Name")).toHaveValue(skill.name));
         await user.upload(screen.getByPlaceholderText("Icon"), file);
+        await waitFor(() => expect(screen.getByRole("img", { name: "Skill icon preview" })).toHaveAttribute("src", expect.stringMatching(/^data:image\/png/)));
         await user.click(screen.getByRole("button", { name: "Update Skill" }));
 
         await waitFor(() => expect(hooks.updateSkill).toHaveBeenCalledTimes(1));

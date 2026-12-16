@@ -1,8 +1,8 @@
 import type { ExperienceType, PositionType } from "@/@types/Experience.types";
-import { Button, Input } from "@/components/admin/ui/AdminUI";
+import { Button, Checkbox, Fieldset, Form, Input } from "@/components/admin/ui/AdminUI";
 import { useCreateExperience, useGetExpericence, useUpdateExperience } from "@/hooks/useExperience";
 import { useEffect, useState } from "react";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 interface AddEditExperienceProps {
     modalState: { isOpen: boolean; mode: 'add' | 'edit'; experienceId?: string | null };
@@ -102,9 +102,9 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <Form onSubmit={handleSubmit(onSubmit)} validationBehavior="aria">
             {error && <p role="alert" className="form-error text-red-500 mb-2">{error}</p>}
-            <fieldset disabled={isSaving}>
+            <Fieldset disabled={isSaving}>
                 <Input
                     aria-label="Company"
                     label="Company"
@@ -120,8 +120,8 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                     error={errors.location?.message}
                 />
                 {fields.map((field, index) => (
-                    <fieldset key={field.id} className="border border-gray-300 rounded-sm p-4 mb-4">
-                        <legend className="px-2 font-semibold">Position {index + 1}</legend>
+                    <Fieldset key={field.id} className="border border-gray-300 rounded-sm p-4 mb-4">
+                        <Fieldset.Legend className="px-2 font-semibold">Position {index + 1}</Fieldset.Legend>
                         <Input
                             aria-label={`Role ${index + 1}`}
                             label="Role"
@@ -144,16 +144,19 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                             })}
                             error={errors.positions?.[index]?.startDate?.message}
                         />
-                        <label className="flex items-center gap-2 mb-4">
-                            <input type="checkbox" {...register(`positions.${index}.isCurrentPosition`, {
-                                onChange: (event) => {
-                                    if (event.target.checked) {
+                        <Controller name={`positions.${index}.isCurrentPosition`} control={control} render={({ field }) => (
+                            <Checkbox name={field.name} isSelected={field.value} isDisabled={isSaving} className="mb-4" onBlur={field.onBlur}
+                                onChange={selected => {
+                                    field.onChange(selected);
+                                    if (selected) {
                                         setValue(`positions.${index}.endDate`, '', { shouldValidate: true });
                                     }
-                                },
-                            })} />
-                            Current position {index + 1}
-                        </label>
+                                }}>
+                                <Checkbox.Content>
+                                    <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>Current position {index + 1}
+                                </Checkbox.Content>
+                            </Checkbox>
+                        )} />
                         {!positions[index]?.isCurrentPosition && (
                             <Input
                                 aria-label={`End Date ${index + 1}`}
@@ -170,7 +173,7 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                         <Button variant="danger" outline disabled={fields.length === 1} onClick={() => remove(index)}>
                             Remove Position {index + 1}
                         </Button>
-                    </fieldset>
+                    </Fieldset>
                 ))}
                 <Button variant="secondary" onClick={() => append({ ...emptyPosition })}>Add Position</Button>
                 <div className="admin-form-actions">
@@ -179,8 +182,8 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                         {isSaving ? 'Saving...' : mode === 'edit' ? 'Update Experience' : 'Add Experience'}
                     </Button>
                 </div>
-            </fieldset>
-        </form>
+            </Fieldset>
+        </Form>
     );
 }
 
