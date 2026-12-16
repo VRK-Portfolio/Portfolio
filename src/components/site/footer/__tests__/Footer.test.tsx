@@ -71,17 +71,26 @@ describe("Footer", () => {
         expect(screen.queryByRole("button", { name: "Chat with me" })).not.toBeInTheDocument();
         expect(screen.queryByText("Portfolio assistant")).not.toBeInTheDocument();
     });
-    test("renders copyright and the site's section links", () => {
+    test("renders copyright and the site's page links", () => {
         render(<Footer year={2026} />);
         expect(screen.getByText(/2026 Vijay Rameshkumar. All rights reserved./)).toBeInTheDocument();
         const nav = screen.getByRole("navigation", { name: "Footer navigation" });
         for (const [label, href] of [
-            ["Home", "/#"], ["Skills", "/#Skills"], ["Experience", "/#Experience"],
-            ["Certifications", "/#Certifications"], ["Blogs", "/#Blogs"],
+            ["Home", "/"], ["About", "/about"],
+            ["Writing", "/blogs"], ["Contact", "/contact"],
         ]) {
             expect(within(nav).getByRole("link", { name: label })).toHaveAttribute("href", href);
         }
+        expect(within(nav).queryByRole("link", { name: "Work" })).not.toBeInTheDocument();
         expect(screen.queryByRole("region", { name: "Portfolio assistant" })).not.toBeInTheDocument();
+    });
+
+    test("provides a home wordmark and a back-to-top link without enabling chat", () => {
+        render(<Footer year={2026} chatEnabled={false} />);
+        expect(screen.getByRole("link", { name: "Vijay Rameshkumar home" })).toHaveAttribute("href", "/");
+        expect(screen.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#main-content");
+        expect(screen.getByRole("navigation", { name: "Footer navigation" })).toBeVisible();
+        expect(screen.queryByRole("button", { name: "Chat with me" })).not.toBeInTheDocument();
     });
 
     test("opens the chatbot, focuses the input, and closes with Escape", async () => {

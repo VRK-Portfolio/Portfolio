@@ -53,7 +53,7 @@ export function SkillsList({ modalOpen }: ListProps) {
     const { skills, isSkillsLoading, isSkillsError, skillsError, refetch } = useSkills();
     const { deleteSkill, isDeleting, deleteError } = useDeleteSkills();
     return (
-        <ContentPage title="Skills" description="Showcase your expertise, tools, and capabilities." action="Add Skill" onAdd={() => modalOpen()}
+        <ContentPage title="Skills" description="Manage your tools and their categories." action="Add Skill" onAdd={() => modalOpen()}
             isLoading={isSkillsLoading} error={isSkillsError ? skillsError?.message || "Failed to load skills." : undefined} empty={skills.length === 0} onRetry={() => refetch()}>
             {deleteError && <p role="alert" className="admin-feedback admin-feedback--error">{deleteError.message}</p>}
             <ul className="admin-content-grid">
@@ -64,8 +64,6 @@ export function SkillsList({ modalOpen }: ListProps) {
                                 <span className="admin-item-icon">{typeof skill.icon === "string" && skill.icon ? <Image src={skill.icon} alt="" width={28} height={28} /> : <Code size={22} />}</span>
                                 <div><h2>{skill.name}</h2><p>{skill.category}</p></div>
                             </div>
-                            <p className="admin-item-meta">{skill.proficiency}</p>
-                            <div className="admin-tags">{skill.capabilities.map(value => <Badge key={value}>{value}</Badge>)}</div>
                         </Card.Body>
                         <Actions id={skill._id} onEdit={modalOpen} onDelete={deleteSkill} isDeleting={isDeleting} />
                     </Card>
@@ -112,11 +110,9 @@ export function ExperienceList({ modalOpen }: ListProps) {
                     <Card>
                         <Card.Body>
                             <div className="admin-item-heading"><span className="admin-item-icon"><BriefcaseBusiness size={22} /></span><div><h2>{item.company}</h2><p>{item.location}</p></div></div>
-                            <div className="admin-tags">{item.responsibilites.map(value => <Badge key={value}>{value}</Badge>)}</div>
                             <div className="admin-positions">{item.positions.map((position, index) => <div key={index}>
                                 <h3>{position.role}</h3>
                                 <p className="admin-item-meta">{formatDate(position.startDate)} - {position.isCurrentPosition || !position.endDate ? "Present" : formatDate(position.endDate)}</p>
-                                <p>{position.description}</p>
                             </div>)}</div>
                         </Card.Body>
                         <Actions id={item._id} onEdit={modalOpen} onDelete={deleteExperience} isDeleting={isDeleting} />

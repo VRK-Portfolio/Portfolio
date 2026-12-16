@@ -20,8 +20,8 @@ describe("Server public blog reads", () => {
             BasicInfoModel.create({ ...basicInfoMock[0], created_at: new Date("2020-01-01") }),
             CertificationModel.create(mockCertifications[0]),
             Experience.create({
-                company: "Example", location: "Remote", responsibilites: [],
-                positions: [{ role: "Engineer", description: "Built applications.", startDate: new Date("2020-01-01"), isCurrentPosition: true }],
+                company: "Example", location: "Remote",
+                positions: [{ role: "Engineer", startDate: new Date("2020-01-01"), isCurrentPosition: true }],
             }),
         ]);
         const [profile, homepage] = await Promise.all([getPublicProfile(), getHomepageData()]);
@@ -31,7 +31,7 @@ describe("Server public blog reads", () => {
     });
 
     test("returns only published articles with populated skill names, serializable IDs, and parsed dates", async () => {
-        const skill = await MySkillsModel.create({ name: "TypeScript", icon: "/icon.svg", category: "Frontend", capabilities: ["Types"], proficiency: "Expert" });
+        const skill = await MySkillsModel.create({ name: "TypeScript", icon: "/icon.svg", category: "Frontend" });
         await BlogModel.create([
             { ...post, skills: [skill._id] },
             { ...post, slug: "draft-guide", status: "draft" },

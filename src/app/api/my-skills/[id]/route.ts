@@ -1,5 +1,5 @@
 import { ApiGetResponse, ApiPostResponse } from "@/@types/ApiResponse.types";
-import { MySkillsType } from "@/@types/MySkills.types";
+import { MySkillsSchema, MySkillsType } from "@/@types/MySkills.types";
 import { withAuth } from "@/libs/auth-wrapper";
 import { connectDB } from "@/libs/db";
 import { MySkillsModel } from "@/models/my-skills.model";
@@ -24,7 +24,7 @@ export const GET = async (request: Request, context: RouteContext): Promise<Next
             }, { status: 404 });
         }
         return NextResponse.json({
-            data: skills,
+            data: { _id: String(skills._id), name: skills.name, icon: skills.icon, category: skills.category },
             success: true,
             message: 'Skills fetched successfully'
         }, { status: 200 });
@@ -43,7 +43,15 @@ export const PUT = withAuth(async (request: Request, context: RouteContext): Pro
         await connectDB();
 
         const body = await request.json();
-        const updatedSkill = await MySkillsModel.findByIdAndUpdate<MySkillsType>(id, body, { new: true });
+        const validation = MySkillsSchema.safeParse(body);
+        if (!validation.success) {
+            return NextResponse.json({
+                success: false,
+                error: 'Parameter validation failed',
+                errors: validation.error.issues.map(issue => ({ field: issue.path.join('.'), message: issue.message })),
+            }, { status: 422 });
+        }
+        const updatedSkill = await MySkillsModel.findByIdAndUpdate<MySkillsType>(id, validation.data, { new: true, runValidators: true });
         if (!updatedSkill) {
             return NextResponse.json({
                 success: false,

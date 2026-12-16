@@ -45,7 +45,7 @@ describe("Blog detail loading", () => {
         expect(screen.getByRole("heading", { name: "Blog 1", level: 1 })).toBeInTheDocument();
     });
 
-    test("shows the article and sidebar shimmers before the blog detail is available", () => {
+    test("shows the article and related-writing shimmers before the blog detail is available", () => {
         hooks.detail.blogDetail = undefined;
         hooks.detail.isLoading = true;
         const { container, rerender } = render(<BlogDetailScreen />);
@@ -63,6 +63,15 @@ describe("Blog detail loading", () => {
         expect(container.querySelector(".shimmer")).not.toBeInTheDocument();
     });
 
+    test("renders saved article dates semantically without inventing a missing publication date", () => {
+        const { container, rerender } = render(<BlogDetailScreen />);
+        expect(container.querySelector(".studio-article-header time")).toHaveAttribute("datetime", mockBlogListingData[0].createdAt?.toISOString());
+        hooks.detail.blogDetail = { ...mockBlogListingData[0], createdAt: undefined };
+        rerender(<BlogDetailScreen />);
+        expect(container.querySelector(".studio-article-header time")).not.toBeInTheDocument();
+        expect(screen.queryByText(/Published on:/)).not.toBeInTheDocument();
+    });
+
     test("loads similar blogs independently without hiding the article", () => {
         hooks.listing.blogs = undefined;
         hooks.listing.isLoading = true;
@@ -73,7 +82,7 @@ describe("Blog detail loading", () => {
         hooks.listing.blogs = mockBlogListingData.slice(1);
         hooks.listing.isLoading = false;
         rerender(<BlogDetailScreen />);
-        expect(screen.getAllByRole("article")).toHaveLength(3);
+        expect(screen.getAllByRole("article")).toHaveLength(4);
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 

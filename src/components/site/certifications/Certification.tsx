@@ -18,13 +18,14 @@ const CertificationComponent = ({ className = '', modalOpen, type = 'site' }: { 
         return <CertificationLoading type={type} />;
     }
     return (
-        <section id="Certifications" className={`cmp-certification ${className} ${type === 'admin' ? 'cmp-admin__type' : ''}`}>
+        <section id="Certifications" className={`cmp-certification ${className} ${type === 'admin' ? 'cmp-admin__type' : 'studio-credentials'}`}>
             {type === 'site' && certifications.length > 0 && <StructuredData data={certificationsStructuredData(certifications)} />}
             <div className="container">
                 {
                     type === 'site' && (
                         <>
-                            <SectionHeading title="Certifications" subtitle="Sample Sub Heading for Certifications" />
+                            <p className="studio-eyebrow">02 / Always a student</p>
+                            <SectionHeading title="Certifications" subtitle="Learning that supports the work." />
                         </>
                     )
                 }
@@ -45,9 +46,25 @@ const CertificationComponent = ({ className = '', modalOpen, type = 'site' }: { 
                     </div>
                 )}
                 {!isError && certifications.length === 0 && <p>No certifications available yet.</p>}
-                <div className="cmp-certification__content grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className={type === 'site' ? 'cmp-certification__content studio-credential-list' : 'cmp-certification__content grid md:grid-cols-2 xl:grid-cols-3 gap-4'}>
                     {
-                        certifications?.map((certification) => (
+                        certifications?.map((certification) => type === 'site' ? (
+                            <article className="studio-credential" key={certification._id}>
+                                <span className="studio-credential__mark" aria-hidden="true"><Award size={24} /></span>
+                                <div className="studio-credential__body">
+                                    <p className="studio-eyebrow">Issuer : {certification.issuer}</p>
+                                    <h3>{certification.title}</h3>
+                                    <div className="studio-credential__details">
+                                        <p>Issued: <time dateTime={certification.issueDate.toISOString()}>{formatDate(certification.issueDate)}</time></p>
+                                        <p>Credential ID: {certification.credentialID}</p>
+                                    </div>
+                                    <div className="studio-chip-group">{certification.skillsCoverd.map(skill => <span className="studio-chip" key={skill}>{skill}</span>)}</div>
+                                </div>
+                                <Link href={certification.credentialURL} className="studio-credential__link" target="_blank" rel="noopener noreferrer">
+                                    <span>View Credential</span><span className="sr-only">: {certification.title}</span><MoveUpRight size={16} aria-hidden="true" />
+                                </Link>
+                            </article>
+                        ) : (
                             <div className="cmp-certification__item" key={certification._id}>
                                 <Card darkType="pure">
                                     <Card.Body>

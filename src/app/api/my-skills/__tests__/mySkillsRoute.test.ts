@@ -17,9 +17,9 @@ describe('My Skills API Routes', () => {
     });
 
     const mockSkills: MySkillsType[] = [
-        { _id: '1', name: 'JavaScript', icon: '/images/skills/javascript.png', category: 'Language', capabilities: ['Async programming'], proficiency: 'Advanced' },
-        { _id: '2', name: 'TypeScript', icon: '/images/skills/typescript.png', category: 'Language', capabilities: ['Type safety'], proficiency: 'Advanced' },
-        { _id: '3', name: 'React', icon: '/images/skills/react.png', category: 'Frontend', capabilities: ['Components'], proficiency: 'Advanced' }
+        { _id: '1', name: 'JavaScript', icon: '/images/skills/javascript.png', category: 'Language' },
+        { _id: '2', name: 'TypeScript', icon: '/images/skills/typescript.png', category: 'Language' },
+        { _id: '3', name: 'React', icon: '/images/skills/react.png', category: 'Frontend' }
     ];
 
     test.each(["POST", "PUT", "DELETE"] as const)("%s invalidates skills and blog caches containing populated skill names", async method => {
@@ -40,7 +40,6 @@ describe('My Skills API Routes', () => {
     test("POST should persist valid skill data and return an unconditional success response", async () => {
         const validSkill = {
             name: "React", icon: "/images/skills/react.svg", category: "Frontend",
-            capabilities: ["Components"], proficiency: "Advanced",
         };
         const request = new NextRequest("http://localhost:3000/api/my-skills", {
             method: "POST",
@@ -59,7 +58,7 @@ describe('My Skills API Routes', () => {
         const id = "6ad60785c4daf1c34ef66c38";
         const request = new NextRequest(`http://localhost:3000/api/my-skills/${id}`, {
             method,
-            ...(method === "PUT" ? { body: JSON.stringify({ name: "Updated" }) } : {}),
+            ...(method === "PUT" ? { body: JSON.stringify(mockSkills[0]) } : {}),
         });
         if (method === "PUT") {
             vi.spyOn(MySkillsModel, "findByIdAndUpdate").mockRejectedValueOnce("Database unavailable");
@@ -74,6 +73,17 @@ describe('My Skills API Routes', () => {
     });
 
     describe('GET /api/my-skills', () => {
+        test("omits retired fields from legacy records without modifying stored content", async () => {
+            const legacy = { name: "Legacy React", icon: "/react.svg", category: "Frontend", capabilities: ["Components"], proficiency: "Advanced" };
+            const { insertedId } = await MySkillsModel.collection.insertOne(legacy);
+            const response = await GET();
+            expect(await response.json()).toMatchObject({ success: true, data: [{ _id: String(insertedId), name: legacy.name, icon: legacy.icon, category: legacy.category }] });
+            const single = await GETById(new Request("http://localhost/api/my-skills"), { params: Promise.resolve({ id: String(insertedId) }) });
+            const { data } = await single.json();
+            expect(data).not.toHaveProperty("capabilities");
+            expect(data).not.toHaveProperty("proficiency");
+            expect(await MySkillsModel.collection.findOne({ _id: insertedId })).toMatchObject(legacy);
+        });
         test('should fetch all skills', async () => {
             (vi.spyOn(MySkillsModel, 'find') as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockSkills);
             const response = await GET();
@@ -107,6 +117,14 @@ describe('My Skills API Routes', () => {
     });
 
     describe('POST /api/my-skills', () => {
+        test("PUT rejects an incomplete compact skill before writing", async () => {
+            const update = vi.spyOn(MySkillsModel, "findByIdAndUpdate");
+            const response = await PUT(new Request("http://localhost/api/my-skills/id", {
+                method: "PUT", body: JSON.stringify({ name: "Incomplete" }),
+            }), { params: Promise.resolve({ id: "507f1f77bcf86cd799439011" }) });
+            expect(response.status).toBe(422);
+            expect(update).not.toHaveBeenCalled();
+        });
         test('should create a new skill', async () => {
             (vi.spyOn(MySkillsModel, 'create') as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(mockSkills[0]);
             const request = new NextRequest('http://localhost:3000/api/my-skills', {

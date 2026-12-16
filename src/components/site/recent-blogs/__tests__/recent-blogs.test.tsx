@@ -73,10 +73,11 @@ describe("Recent Blogs Component", () => {
             }
             const link = card.getByRole("link");
             expect(link).toHaveAttribute("href", `/blogs/${blog.slug}`);
-            expect(card.getByText("Click Here", { exact: true })).toBe(link);
-            expect(link).toHaveTextContent(`Click Here: ${blog.title}`);
-            expect(link).toHaveAccessibleName(`Click Here: ${blog.title}`);
+            expect(card.getByText("Read Article", { exact: true })).toBe(link);
+            expect(link).toHaveTextContent(`Read Article: ${blog.title}`);
+            expect(link).toHaveAccessibleName(`Read Article: ${blog.title}`);
             expect(card.getByRole("img", { name: blog.title })).toHaveAttribute("sizes", "(min-width: 1024px) 26vw, (min-width: 768px) 48vw, 100vw");
+            expect(cards[index].querySelector("time")).toHaveAttribute("datetime", blog.createdAt?.toISOString());
         }
         expect(screen.queryByRole("link", { name: "View More" })).not.toBeInTheDocument();
     });
@@ -89,7 +90,8 @@ describe("Recent Blogs Component", () => {
         render(<RecentBlogsComponent />);
         expect(await screen.findByRole("heading", { name: "Minimal Blog" })).toBeInTheDocument();
         expect(screen.queryByRole("img")).not.toBeInTheDocument();
-        expect(screen.getByRole("link")).toHaveAttribute("href", "/blogs/minimal-blog");
+        expect(screen.getByRole("link", { name: "Read Article: Minimal Blog" })).toHaveAttribute("href", "/blogs/minimal-blog");
+        expect(screen.getByRole("article").querySelector("time")).not.toBeInTheDocument();
     });
 
     test("truncates long content for the card preview", async () => {

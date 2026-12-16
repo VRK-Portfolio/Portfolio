@@ -6,6 +6,7 @@ import { mockCertifications } from "@/mocks/certifications";
 import { mockBlogListingData } from "@/mocks/recent-blogs";
 import RootLayout from "../layout";
 import Home from "../page";
+import About from "../about/page";
 import { generateMetadata as listingMetadata } from "../blogs/page";
 import BlogPage, { generateMetadata as articleMetadata } from "../blogs/[id]/page";
 import { getHomepageData, getPublicProfile, getPublishedBlog, getPublishedBlogs } from "@/libs/public-data";
@@ -29,25 +30,44 @@ beforeEach(() => {
     vi.mocked(getHomepageData).mockResolvedValue({
         skills: mockMySkills, certifications: mockCertifications, blogs: [post],
         experiences: [{
-            company: "Example Company", location: "Remote", responsibilites: ["Frontend"],
-            positions: [{ role: "Engineer", startDate: new Date("2020-01-01"), isCurrentPosition: true, description: "Building accessible apps." }],
+            company: "Example Company", location: "Remote",
+            positions: [{ role: "Engineer", startDate: new Date("2020-01-01"), isCurrentPosition: true }],
         }],
     });
 });
 
 describe("Public SEO rendering and page metadata", () => {
-    test("includes the homepage H1, content, and five separate component schema scripts before hydration", async () => {
+    test("renders the professional identity, profile links, and writing without project showcases before hydration", async () => {
         const element = await RootLayout({ children: await Home(), params: Promise.resolve({}) });
         const document = new DOMParser().parseFromString(renderToStaticMarkup(element), "text/html");
         expect(document.querySelectorAll("h1")).toHaveLength(1);
-        expect(document.querySelector("h1")?.textContent).toBe(`${basicInfoMock[0].name} - Mastra AI & EDS Frontend Engineer`);
-        expect(document.querySelector("h1")?.textContent?.length).toBeGreaterThanOrEqual(20);
+        expect(document.querySelector("h1")?.textContent).toBe(basicInfoMock[0].name);
+        expect(document.querySelectorAll(".studio-hero__portrait")).toHaveLength(1);
         expect(document.querySelector("#Skills h3")).toBeNull();
         expect(document.querySelector("#Experience h4")).toBeNull();
         expect(document.querySelector('nav[aria-label="Share this page"]')).toBeNull();
+        expect(document.body.textContent).toContain(basicInfoMock[0].name);
+        expect(document.querySelector('a[href^="/work"]')).toBeNull();
+        expect(document.querySelector(".studio-playground")).toBeNull();
+        expect(document.querySelector(".studio-contact-callout")).toBeNull();
+        expect(document.querySelector('a[href="/about"]')).not.toBeNull();
+        expect(document.querySelector('a[href="#main-content"]')).not.toBeNull();
+        expect(document.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(2);
+        for (const selector of [".cmp-basic-info-banner", "#Blogs"]) {
+            expect(document.querySelector(`${selector} script[type="application/ld+json"]`)).not.toBeNull();
+        }
+        expect(document.querySelector(".shimmer")).toBeNull();
+    });
+
+    test("keeps the full profile, experience, skills, and certifications on About before hydration", async () => {
+        const element = await RootLayout({ children: await About(), params: Promise.resolve({}) });
+        const document = new DOMParser().parseFromString(renderToStaticMarkup(element), "text/html");
+        expect(document.querySelectorAll("h1")).toHaveLength(1);
+        expect(document.body.textContent).toContain(basicInfoMock[0].about_me);
         expect(document.body.textContent).toContain("Example Company");
-        expect(document.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(5);
-        for (const selector of [".cmp-basic-info-banner", "#Skills", "#Experience", "#Certifications", "#Blogs"]) {
+        expect(document.querySelector(".studio-about__intro img")).toBeNull();
+        expect(document.querySelector(".studio-contact-callout")).toBeNull();
+        for (const selector of ["#Skills", "#Experience", "#Certifications"]) {
             expect(document.querySelector(`${selector} script[type="application/ld+json"]`)).not.toBeNull();
         }
         expect(document.querySelector(".shimmer")).toBeNull();

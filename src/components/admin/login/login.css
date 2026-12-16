@@ -1,16 +1,14 @@
-@reference "./../../../app/styles/globals.css";
-
-@layer utilities {
-    main {
-        @apply mt-0;
-    }
-}
-@layer components {
-    .cmp-login {
-        @apply w-[50%];
-
-        button {
-            @apply w-[150px] h-10;
-        }
-    }
-}
+.cmp-login { --login-error: #9e1b30; width: 100%; max-width: 440px; padding: clamp(1.5rem, 4vw, 2.75rem); background: var(--studio-card); border: 1px solid var(--studio-line); border-radius: 8px; }
+.cmp-login h1 { margin-block: 1.25rem 1rem; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.06em; }
+.cmp-login h1 span { color: var(--studio-accent); font-size: inherit; }
+.cmp-login .studio-eyebrow { font-size: 12px; }
+.cmp-login__intro { margin-bottom: 2rem; color: var(--studio-muted); font-size: 14px; line-height: 1.8; }
+.cmp-login__field { margin-bottom: 1.5rem; }
+.cmp-login__field label { display: block; margin-bottom: 0.5rem; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.cmp-login__field input { display: block; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0.75rem; border: 1px solid var(--studio-line); border-radius: 5px; background: var(--background); color: var(--foreground); font-family: inherit; font-size: 16px; line-height: 1.5; }
+.cmp-login__field input::placeholder { color: var(--studio-muted); opacity: 1; }
+.cmp-login__field input[aria-invalid="true"] { border-color: var(--login-error); }
+.cmp-login__error { margin-block: 0.5rem 1rem; color: var(--login-error); font-size: 14px; line-height: 1.7; }
+.cmp-login__submit { width: 100%; min-height: 48px; margin-top: 0.25rem; font-family: inherit; font-size: 14px; cursor: pointer; }
+.cmp-login__submit:disabled { opacity: 0.6; cursor: wait; transform: none; }
+html[data-theme="dark"] .cmp-login { --login-error: #ffb4b4; }

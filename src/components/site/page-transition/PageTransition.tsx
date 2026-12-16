@@ -49,8 +49,9 @@ export default function PageTransition({ children }: { children: ReactNode }) {
                 aria-hidden={!isLoading}
             >
                 <div className="cmp-page-transition__content">
-                    <span className="cmp-page-transition__spinner" aria-hidden="true" />
-                    <span>{isLoading ? "Loading page..." : null}</span>
+                    <span className="cmp-page-transition__brand" aria-hidden="true">vr<span>.</span></span>
+                    <span className="cmp-page-transition__line" aria-hidden="true"><span /></span>
+                    <span className="cmp-page-transition__label">{isLoading ? "Loading page\u2026" : null}</span>
                 </div>
             </div>
         </LoadingContext.Provider>
@@ -71,7 +72,7 @@ function usePageLoading(loading: boolean) {
 
 export function PageLoading() {
     usePageLoading(true);
-    return <p className="text-center py-12">Loading page...</p>;
+    return <p className="cmp-page-loading">Loading page&hellip;</p>;
 }
 
 function PendingLink({ isSectionNavigation }: { isSectionNavigation: boolean }) {

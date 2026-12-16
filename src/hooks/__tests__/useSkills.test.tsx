@@ -25,10 +25,10 @@ const UploadForm = ({ mode, onSuccess, onError }: {
     onError: (error: Error) => void;
 }) => {
     const mutation = useSkillMutation(mode);
-    const { register, handleSubmit } = useForm<MySkillsType>({ defaultValues: skill });
+    const { register, handleSubmit } = useForm<{ icon: FileList }>();
 
     return (
-        <form onSubmit={handleSubmit((data) => mutation.mutate(data, { onSuccess, onError }))}>
+        <form onSubmit={handleSubmit((data) => mutation.mutate({ ...skill, icon: data.icon[0] }, { onSuccess, onError }))}>
             <input type="file" aria-label="Skill icon" {...register("icon")} />
             <button type="submit">Save skill</button>
             <output>{mutation.isPending ? "Saving" : mutation.error?.message}</output>
@@ -99,7 +99,7 @@ describe("skills hooks", () => {
             { scenario: "invalid JSON", response: () => new Response("invalid JSON"), errorName: "SyntaxError" },
             {
                 scenario: "invalid skill data",
-                response: () => Response.json({ success: true, data: [{ ...skill, capabilities: null }] }),
+                response: () => Response.json({ success: true, data: [{ ...skill, category: null }] }),
                 errorName: "ZodError",
             },
         ])("should expose parsing errors for $scenario", async ({ response, errorName }) => {

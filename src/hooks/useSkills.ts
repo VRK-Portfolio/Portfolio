@@ -61,29 +61,21 @@ export const useDeleteSkills = () => {
 };
 
 
+async function uploadSkillIcon(icon: MySkillsType["icon"]): Promise<string> {
+    if (typeof icon === 'string') return icon;
+    const body = new FormData();
+    body.append('file', icon);
+    const response = await fetch('/api/upload', { method: 'POST', body });
+    if (!response.ok) throw new Error('Failed to upload icon');
+    return z.object({ fileUrl: z.string().min(1) }).parse(await response.json()).fileUrl;
+}
+
 export const useCreateSkill = () => {
     const queryClient = useQueryClient();
 
     const mutation = useMutation({
         mutationFn: async (data: MySkillsType) => {
-            let iconUrl = typeof data.icon === 'string' ? data.icon : '';
-
-            const fileList = data.icon as unknown as FileList;
-            const fileToUpload = fileList?.[0];
-            if(data.icon) {
-                const uploadForm = new FormData();
-                uploadForm.append('file', fileToUpload);
-                const uploadResponse = await fetch('/api/upload', {
-                    method: 'POST',
-                    body: uploadForm,
-                });
-                if (!uploadResponse.ok) {
-                    throw new Error('Failed to upload icon');
-                }
-                const uploadRes = await uploadResponse.json();
-                iconUrl = uploadRes.fileUrl;
-
-            }
+            const iconUrl = await uploadSkillIcon(data.icon);
             const newSkill = { ...data, icon: iconUrl };
 
             const response = await fetch('/api/my-skills', {
@@ -121,23 +113,7 @@ export const useUpdateSkill = () => {
 
     const mutation = useMutation({
         mutationFn: async (data: MySkillsType) => {
-            let iconUrl = typeof data.icon === 'string' ? data.icon : '';
-
-            const fileList = data.icon as unknown as FileList;
-            const fileToUpload = fileList?.[0];
-            if(fileToUpload instanceof File) {
-                const uploadForm = new FormData();
-                uploadForm.append('file', fileToUpload);
-                const uploadResponse = await fetch('/api/upload', {
-                    method: 'POST',
-                    body: uploadForm,
-                });
-                if (!uploadResponse.ok) {
-                    throw new Error('Failed to upload icon');
-                }
-                const uploadRes = await uploadResponse.json();
-                iconUrl = uploadRes.fileUrl;
-            }
+            const iconUrl = await uploadSkillIcon(data.icon);
             const updatedSkill = { ...data, icon: iconUrl };
 
             const response = await fetch(`/api/my-skills/${data._id}`, {

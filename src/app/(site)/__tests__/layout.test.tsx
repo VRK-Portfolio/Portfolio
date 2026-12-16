@@ -28,14 +28,13 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("Public layout metadata from basic info", () => {
-    test("uses saved profile fields for SEO, social sharing, and icons", async () => {
+    test("uses saved profile fields for SEO and sharing without overriding file-based app icons", async () => {
         expect(await generateMetadata()).toEqual({
             metadataBase: new URL("https://www.vijayrameshkumar.dev"),
             title: { default: "Portfolio Author | Mastra AI & EDS Frontend Engineer", template: "%s | Portfolio Author" },
             description: info.bio,
             authors: [{ name: info.name, url: "https://www.vijayrameshkumar.dev" }],
             creator: info.name,
-            icons: { icon: info.favicon_url, shortcut: info.favicon_url, apple: "/apple-touch-icon.png" },
             openGraph: {
                 type: "website", title: "Portfolio Author | Mastra AI & EDS Frontend Engineer", description: info.bio,
                 siteName: "Portfolio Author | Mastra AI & EDS Frontend Engineer", images: [{ url: info.avatar_url, alt: info.name }],
@@ -77,29 +76,16 @@ describe("Public layout metadata from basic info", () => {
         expect(metadata.alternates).toBeUndefined();
     });
 
-    test("uses a separate 150-220 character SEO description consistently without replacing the visible bio", async () => {
+    test("uses the professional bio for search and sharing instead of legacy project-oriented SEO copy", async () => {
         const description = "Explore this developer portfolio featuring React, Next.js, TypeScript, and MongoDB projects, enterprise frontend experience, AI-powered applications, technical blogs, and certifications.";
-        expect(description.length).toBeGreaterThanOrEqual(150);
-        expect(description.length).toBeLessThanOrEqual(220);
         mocks.findOne.mockReturnValue(queryResult({ ...info, meta_description: `  ${description}  ` }));
         const metadata = await generateMetadata();
-        expect(metadata.description).toBe(description);
-        expect(metadata.openGraph).toMatchObject({ description });
-        expect(metadata.twitter).toMatchObject({ description });
-        expect(info.bio).toBe("Building accessible web applications.");
+        expect(metadata.description).toBe(info.bio);
+        expect(metadata.openGraph).toMatchObject({ description: info.bio });
+        expect(metadata.twitter).toMatchObject({ description: info.bio });
     });
 
-    test.each(["", "  "])("falls back to the existing bio when the SEO description is blank: %j", async meta_description => {
-        mocks.findOne.mockReturnValue(queryResult({ ...info, meta_description }));
-        expect((await generateMetadata()).description).toBe(info.bio);
-    });
-
-    test.each([149, 221])("rejects an invalid saved SEO description of length %i", async length => {
-        mocks.findOne.mockReturnValue(queryResult({ ...info, meta_description: "a".repeat(length) }));
-        await expect(generateMetadata()).rejects.toThrow();
-    });
-
-    test("uses fresh saved values and supports absolute image/icon URLs", async () => {
+    test("uses fresh saved values and absolute portraits while ignoring legacy favicon overrides", async () => {
         await generateMetadata();
         mocks.findOne.mockReturnValue(queryResult({
             ...info, name: "Updated Author", bio: "Updated biography.",
@@ -108,13 +94,13 @@ describe("Public layout metadata from basic info", () => {
         const metadata = await generateMetadata();
         expect(metadata.title).toEqual({ default: "Updated Author | Mastra AI & EDS Frontend Engineer", template: "%s | Updated Author" });
         expect(metadata.description).toBe("Updated biography.");
-        expect(metadata.icons).toEqual({ icon: "https://images.example/favicon.png", shortcut: "https://images.example/favicon.png", apple: "/apple-touch-icon.png" });
+        expect(metadata.icons).toBeUndefined();
         expect(metadata.openGraph).toMatchObject({ images: [{ url: "https://images.example/avatar.png", alt: "Updated Author" }] });
     });
 
     test("explicitly reports missing setup without inventing personal information", async () => {
         mocks.findOne.mockReturnValue(queryResult(null));
-        expect(await generateMetadata()).toEqual({ title: "Portfolio", icons: { apple: "/apple-touch-icon.png" } });
+        expect(await generateMetadata()).toEqual({ title: "Portfolio" });
         expect(console.warn).toHaveBeenCalledOnce();
     });
 

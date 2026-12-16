@@ -26,7 +26,6 @@ const experience: ExperienceType = {
     _id: "507f1f77bcf86cd799439011",
     company: "Example Company",
     location: "Bengaluru",
-    responsibilites: ["Architecture", "Mentoring"],
     positions: [
         {
             _id: "507f1f77bcf86cd799439012",
@@ -34,14 +33,12 @@ const experience: ExperienceType = {
             startDate: new Date("2020-02-29"),
             endDate: new Date("2022-03-31"),
             isCurrentPosition: false,
-            description: "Built accessible applications.",
         },
         {
             _id: "507f1f77bcf86cd799439013",
             role: "Senior Engineer",
             startDate: new Date("2022-04-01"),
             isCurrentPosition: true,
-            description: "Leading frontend development.",
         },
     ],
 };
@@ -63,10 +60,8 @@ const fillForm = async () => {
     const user = userEvent.setup();
     await user.type(screen.getByRole("textbox", { name: "Company" }), "New Company");
     await user.type(screen.getByRole("textbox", { name: "Location" }), "Remote");
-    await user.type(screen.getByRole("textbox", { name: "Responsibility" }), "APIs{Enter}");
     await user.type(screen.getByRole("textbox", { name: "Role 1" }), "Developer");
     await user.type(screen.getByLabelText("Start Date 1"), "2024-02-29");
-    await user.type(screen.getByRole("textbox", { name: "Description 1" }), "Built applications.");
     return user;
 };
 
@@ -88,31 +83,18 @@ describe("AddEditExperience", () => {
         expect(screen.getByRole("button", { name: "Remove Position 1" })).toBeDisabled();
         await user.click(screen.getByRole("button", { name: "Add Experience" }));
         for (const message of [
-            "Company is required", "Location is required", "At least one responsibility is required",
-            "Role is required", "Start date is required", "Description is required",
+            "Company is required", "Location is required",
+            "Role is required", "Start date is required",
         ]) {
             expect(await screen.findByText(message)).toBeInTheDocument();
         }
         expect(hooks.addExperience).not.toHaveBeenCalled();
     });
 
-    test("trims responsibility tags, prevents duplicates and validates their removal", async () => {
-        const user = userEvent.setup();
+    test("omits retired responsibilities and descriptions from the editor", () => {
         renderForm();
-        const input = screen.getByRole("textbox", { name: "Responsibility" });
-        await user.type(input, "  APIs  {Enter}");
-        await user.type(input, "APIs{Enter}");
-        expect(screen.getAllByText("APIs")).toHaveLength(1);
-        await user.clear(input);
-        await user.type(input, "   {Enter}");
-        expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
-        await user.click(screen.getByRole("button", { name: "Close" }));
-        expect(await screen.findByText("At least one responsibility is required")).toBeInTheDocument();
-        await user.clear(input);
-        await user.type(input, "Leadership");
-        await user.click(screen.getByRole("button", { name: "Add Responsibility" }));
-        expect(screen.getByText("Leadership")).toBeInTheDocument();
-        expect(hooks.addExperience).not.toHaveBeenCalled();
+        expect(screen.queryByRole("textbox", { name: "Responsibility" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("textbox", { name: "Description 1" })).not.toBeInTheDocument();
     });
 
     test("adds and removes positions without discarding other entries", async () => {
@@ -134,13 +116,11 @@ describe("AddEditExperience", () => {
         expect(hooks.addExperience.mock.calls[0][0]).toEqual({
             company: "New Company",
             location: "Remote",
-            responsibilites: ["APIs"],
             positions: [{
                 role: "Developer",
                 startDate: new Date("2024-02-29T00:00:00.000Z"),
                 endDate: undefined,
                 isCurrentPosition: false,
-                description: "Built applications.",
             }],
         });
         expect(setModalState).not.toHaveBeenCalled();
@@ -157,7 +137,6 @@ describe("AddEditExperience", () => {
         expect(screen.getByLabelText("Start Date 2")).toHaveValue("2022-04-01");
         expect(screen.getByRole("checkbox", { name: "Current position 2" })).toBeChecked();
         expect(screen.queryByLabelText("End Date 2")).not.toBeInTheDocument();
-        expect(screen.getByText("Architecture")).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Update Experience" }));
         await waitFor(() => expect(hooks.updateExperience).toHaveBeenCalledTimes(1));
         expect(hooks.updateExperience.mock.calls[0][0]).toEqual(experience);

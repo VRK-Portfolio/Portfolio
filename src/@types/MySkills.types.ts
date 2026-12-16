@@ -5,8 +5,6 @@ export const MySkillsSchema = z.object({
     name: z.string(),
     icon: z.union([z.string(), z.instanceof(File)]),
     category: z.string(),
-    capabilities: z.array(z.string()),
-    proficiency: z.string()
 });
 
 export type MySkillsType = z.infer<typeof MySkillsSchema>;

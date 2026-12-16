@@ -1,6 +1,6 @@
 import { connectDB } from "@/libs/db";
 import { Experience } from "@/models/experience.model";
-import { seedDocuments, toPlainText } from "./seed-documents";
+import { seedDocuments } from "./seed-documents";
 
 export async function seedExperience() {
     await connectDB();
@@ -13,13 +13,11 @@ export async function seedExperience() {
             text: [
                 `Company: ${experience.company}`,
                 `Location: ${experience.location}`,
-                `Responsibilities: ${experience.responsibilites.join(", ")}`,
                 `Role: ${position.role}`,
                 `Start date: ${new Date(position.startDate).toISOString().slice(0, 10)}`,
                 `End date: ${position.isCurrentPosition ? "Present" :
                     position.endDate ? new Date(position.endDate).toISOString().slice(0, 10) : "Not specified"}`,
                 `Current position: ${position.isCurrentPosition ? "Yes" : "No"}`,
-                `Description: ${toPlainText(position.description)}`,
             ].join("\n"),
         })),
     ));

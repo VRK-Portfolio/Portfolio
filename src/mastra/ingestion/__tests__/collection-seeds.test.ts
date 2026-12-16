@@ -70,16 +70,14 @@ describe("Portfolio collection conversions", () => {
         await expect(seedBasicInfo()).rejects.toThrow("Embedding unavailable");
     });
 
-    test("indexes skill capabilities using embeddings and lossless structured metadata", async () => {
+    test("indexes compact skills using only their name and category", async () => {
         mocks.skills.mockReturnValue(queryResult([{
-            _id: "skill-id", name: "MongoDB", capabilities: ["One, with commas", "Two"],
-            category: "Backend", proficiency: "Advanced",
+            _id: "skill-id", name: "MongoDB", category: "Backend",
         }]));
         expect(await seedSkills()).toBe(1);
         expect(mocks.seedDocuments).toHaveBeenCalledWith("skills", [{
             id: "skill-id", context: "Skill: MongoDB",
-            text: "Core capabilities:\n- One, with commas\n- Two\nCategory: Backend\nProficiency: Advanced",
-            skill: { name: "MongoDB", capabilities: ["One, with commas", "Two"] },
+            text: "Skill: MongoDB\nCategory: Backend",
         }]);
     });
 
@@ -152,9 +150,9 @@ describe("Portfolio collection conversions", () => {
         expect(documents[0]).toEqual({
             id: "company-id:role-1", context: "Experience: Example\nRole: Senior Developer",
             text: [
-                "Company: Example", "Location: Remote", "Responsibilities: Design, Build",
+                "Company: Example", "Location: Remote",
                 "Role: Senior Developer", "Start date: 2025-01-01", "End date: Present",
-                "Current position: Yes", "Description: Leading teams",
+                "Current position: Yes",
             ].join("\n"),
         });
         expect(documents[1].text).toContain("End date: 2024-12-31");

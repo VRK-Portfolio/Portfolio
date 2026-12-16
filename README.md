@@ -16,9 +16,59 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The homepage route is `src/app/(site)/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Public portfolio
+
+The public site uses a warm neutral palette, an electric-blue accent, responsive
+editorial layouts, and matching light/dark themes. Its routes are:
+
+- `/`: professional identity, engineering focus, and recent technical writing.
+- `/about`: the saved biography, experience, skills, and certifications.
+- `/blogs` and `/blogs/[id]`: existing published writing and article details.
+- `/contact`: LinkedIn and GitHub links from the saved profile.
+
+The site presents a professional profile, not freelance services or a personal
+project showcase. Project case studies, the architecture demo, and engagement
+pitches are removed. The homepage uses the saved name, bio, and portrait;
+the portrait appears only on Home, while About focuses on the full biography
+and career details. Published articles and
+saved profile content are not rewritten. Search and social descriptions use the
+saved professional bio instead of the legacy project-oriented `meta_description`.
+
+Header and footer share real page links. The header indicates the active page;
+the mobile menu announces its state, closes on selection or Escape, and returns
+focus to its toggle on Escape. A skip link targets the main content. Entrance
+animations and hover transitions respect reduced motion. Existing homepage
+section URLs for skills, experience, and certifications now live under `/about`
+(for example, `/about#Skills`).
+
+Public layout styling is scoped through `portfolio.css`; login reuses those
+theme tokens while the admin workspace retains its separate theme. Contact links only to the saved LinkedIn and GitHub profiles,
+without an email link or contact form.
+All public pages and published articles are included in the sitemap.
+The shared footer uses the same editorial wordmark, muted typography, and fine
+dividers, with page navigation and a back-to-top link. Its responsive layout
+preserves the chatbot launcher, docking animation, and keyboard controls.
+
+Experience uses a compact, newest-role-first career timeline with company,
+location, role titles, and year ranges rather than long responsibility text.
+Skills are grouped by their saved categories in border-separated rows with
+small icons and tool names, without individual cards or capability badges.
+Skills APIs and admin editors use only name, icon, and category. Experience uses
+company, location, and positions with role, dates, and current-position status.
+Descriptions, responsibilities, capabilities, and proficiency are retired from
+these contracts; reads omit legacy fields and writes accept the compact shape.
+No database migration runs automatically. Legacy stored fields are left in
+place on reads; saving an experience replaces its positions with the compact
+records, so export legacy descriptions before editing if they must be retained.
+Certifications use editorial credential rows with issuer/date information and
+direct verification links. Public writing uses image-led, border-separated
+article previews rather than the legacy dashboard cards; the writing index
+features its first published article. Article pages share the same typography,
+chips, and preview component, with a reading-width body and related writing
+below the article. Loading placeholders follow these layouts. These public
+variants retain the admin editing/deletion actions.
 
 ## Admin workspace
 
@@ -51,12 +101,22 @@ and display a retryable error instead of pretending logout succeeded.
 
 Admin-only HeroUI adapters live in `src/components/admin/ui/AdminUI.tsx` and
 the theme is imported only by the admin root layout through
-`src/app/styles/admin.css`. Public pages and the login page retain their
-existing components and styles. HeroUI v3 needs no provider or Tailwind plugin.
+`src/app/styles/admin.css`. Public pages and login do not import the admin theme.
+HeroUI v3 needs no provider or Tailwind plugin.
+
+## Login
+
+The login screen follows the public editorial design: the shared wordmark,
+neutral backgrounds, blue accents, thin dividers, and a responsive sign-in panel.
+It shares the public theme toggle and restores the saved light/dark preference.
+Inputs have associated labels, password-manager autocomplete, 16px text, and
+inline validation. Submission keeps the existing authentication endpoint and
+dashboard destination, disables duplicate requests while pending, and announces
+server/network errors without clearing entered values.
 
 ## Theme preference
 
-The public header's light/dark toggle saves the selection to localStorage under
+The public header and login light/dark toggles save the selection to localStorage under
 `theme` and restores it when the header mounts, including after reloads. Only
 `light` and `dark` are accepted; missing or invalid values leave the existing
 theme unchanged (light by default). If browser storage is unavailable, the
@@ -65,7 +125,7 @@ the preference could not be loaded or saved.
 
 ## Profile links
 
-The basic info banner displays icon-only GitHub and LinkedIn links using the
+The homepage introduction displays icon-only GitHub and LinkedIn links using the
 saved profile URLs. Both open in a new tab, have accessible names and tooltips,
 and use the existing round-button styling in light and dark themes.
 
@@ -79,14 +139,16 @@ for at least 600ms so fast responses do not reverse an unfinished entrance;
 longer loads exit as soon as content is ready. This hold does not delay fetching
 or rendering the destination, and is skipped for reduced motion.
 It follows the current light/dark theme, announces loading to screen readers,
-and disables animation for reduced motion. Links and browser history retain
+and uses the editorial `vr.` wordmark with a thin animated accent rail instead
+of a generic spinner. Reduced motion keeps a static rail and disables animation.
+Links and browser history retain
 their normal behavior; already-loaded routes and same-page anchor jumps do not
 introduce an artificial loading delay. Admin loading screens are unchanged.
 Same-page section links (including Home) never activate the page loader.
 They scroll smoothly with an offset for the fixed header; reduced motion uses
 instant scrolling. Links to sections on a different page retain the page loader.
 
-Experience, Projects, Recent Blogs, the `/blogs` listing, and blog detail
+Experience, Recent Blogs, the `/blogs` listing, and blog detail
 (including Similar Blogs) use shimmer placeholders while their data loads,
 matching the existing Basic Info, Skills, and Certifications pattern.
 New skeletons preserve section styling, expose labelled loading statuses,
@@ -111,12 +173,13 @@ migrating to `use cache` would require enabling Cache Components across the app.
 
 ## SEO audit improvements
 
-The homepage H1 identifies Mastra AI, EDS, and frontend engineering expertise.
+The homepage H1 identifies the profile owner;
+the About page holds the detailed professional profile.
 Skill names and role labels are styled text rather than unnecessary public headings.
 Repeated experience descriptions appear once with their associated companies and
 roles; admin views retain each saved description for editing.
-Recent Blogs still visibly says "Click Here"; screen-reader text identifies the
-linked article. Credential links similarly identify their certification.
+Recent Blogs uses "Read Article"; screen-reader text identifies the linked
+article. Credential links similarly identify their certification.
 Published articles offer lightweight LinkedIn, X, and WhatsApp
 sharing links without third-party plugins. Metadata declares the existing
 180px Apple touch icon, and Next.js disables the `X-Powered-By` response header.
@@ -132,7 +195,7 @@ These rules are advisory, not access control or guaranteed removal from search
 results. Existing authentication remains unchanged.
 
 [`src/app/sitemap.ts`](./src/app/sitemap.ts) serves `/sitemap.xml`, containing
-the homepage, blog listing, and all currently published blogs, never drafts, admin, login,
+the homepage, About, Contact, blog listing, and all currently published blogs, never drafts, admin, login,
 or API routes. Blog modification dates use saved `updatedAt`, falling back
 to `createdAt`; missing dates are omitted, not replaced with the request time.
 Canonical, schema, social-sharing, and crawler URLs share the deployment origin
@@ -173,9 +236,12 @@ Schema markup does not guarantee a search rich result.
 ## Basic info API
 
 The public site layout reads the Basic Info collection server-side to generate
-its default page title/title template, description, author/creator, favicon,
-Open Graph, and Twitter metadata. It uses `name`, `bio`, `meta_description`, `website_url`,
-`avatar_url`, and `favicon_url`; private contact fields are not included.
+its default page title/title template, description, author/creator,
+Open Graph, and Twitter metadata. It uses `name`, `bio`, `website_url`,
+and `avatar_url`; private contact fields are not included.
+File-based app icons use the shared `vr.` wordmark from `src/app/icon.svg`,
+with ICO, Apple touch, and manifest PNG variants. They apply across public,
+login, and admin pages instead of using the legacy saved `favicon_url`.
 The canonical deployment origin supplies the metadata base for relative images/icons. Public
 routes remain dynamic so saved profile changes appear on the next request.
 An unconfigured collection uses a generic "Portfolio" title and logs a warning;
@@ -196,12 +262,10 @@ Missing/unpublished article routes return 404, not indexable placeholder pages.
 Server blog reads are memoized per render so metadata and page content reuse data.
 Portraits and article hero images load eagerly at high priority; blog-card images
 use responsive sizes and descriptive alt text, and links identify their article.
-The optional **SEO Description** in admin Basic Info supplies the HTML,
-Open Graph, and Twitter description independently of the visible Bio. When
-provided, it must contain 150-220 characters after trimming (spaces included);
-the form displays its character count. An omitted or blank value keeps the
-existing Bio fallback for older records. Save a full SEO description to meet
-the recommended length without changing the visible introduction.
+Default HTML, Open Graph, and Twitter descriptions use the saved professional
+Bio. The legacy **SEO Description** field remains accepted by the Basic Info
+API and editor for compatibility, but no longer supplies public metadata.
+Its existing 150-220 character validation remains unchanged.
 
 `POST /api/basic-info` accepts a JSON body validated by
 [`BasicInfoSchema`](./src/@types/BasicInfo.types.ts).
@@ -230,9 +294,9 @@ an explicit empty state, and failed background refreshes retain existing cards.
 
 ## Experience editor
 
-The admin experience page supports adding and editing company details,
-responsibility tags, and multiple positions. Add responsibility tags with Enter
-or the Add Responsibility button. Each experience keeps at least one position.
+The admin experience page supports adding and editing company details and
+multiple positions, without responsibility tags or long descriptions.
+Each experience keeps at least one position.
 Position end dates are optional; marking a position as current clears its end
 date. Date inputs use `YYYY-MM-DD` and are submitted as UTC dates.
 Failed saves leave the form open with its values and an error message.
@@ -361,16 +425,17 @@ without blog links. Filtered or compound questions retain normal retrieval.
 Named-skill capability questions return only saved capabilities from the MongoDB
 vector collection, without model generation, web search, or added technology
 features. Unknown skills or missing capabilities return an explicit not-found
-message. Legacy skill text remains readable; the next skills ingestion writes
-embeddings and structured skill metadata on every chunk for exact, complete
-capability answers.
+message. Historical skill text and structured capability metadata remain
+readable. New skills ingestion indexes only names and categories; re-ingestion
+replaces old skill chunks, so capabilities are no longer available from newly
+indexed compact records.
 
 ### General question answering and verification
 
 The API retrieves MongoDB evidence **before** model generation; it no longer
 depends on the model deciding to call a tool or on an Ollama embedding server
-being reachable inside Vercel. All saved Basic Info, skills (including saved
-capabilities/proficiency), certifications, experience positions, and published
+being reachable inside Vercel. All saved Basic Info, skill names/categories,
+certifications, experience role titles/dates, and published
 blog metadata are supplied as structured facts. This preserves complete lists,
 counts, comparisons, dates, and compound questions instead of selecting only
 four vector chunks. Collection changes are visible without re-ingestion.
@@ -472,7 +537,7 @@ of being logged as if ingestion succeeded.
 Only published blogs are indexed, including content, category, author, dates,
 related skill names, and a public blog path. Certifications include issuer,
 issue/expiration dates, credentials, and covered skills. Experience is indexed
-per position with company, location, responsibilities, dates, and description.
+per position with company, location, role, dates, and current-position status.
 HTML content is converted to text before chunking.
 
 Chunks retain their record context and are stored in the existing vector

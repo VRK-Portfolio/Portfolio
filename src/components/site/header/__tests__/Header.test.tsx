@@ -65,21 +65,29 @@ describe("Header component", () => {
        expect(hamburgerButton).toBeInTheDocument();
    });
 
-   test("should toggle the menu visibility when hamburger button is clicked", async () => {
-       const { container } = renderHeader();
-       const hamburgerButton = container.querySelector(".cmp-header__hamburger button") as HTMLElement;
-       const nav = container.querySelector(".cmp-header__nav") as HTMLElement;
+   test("exposes menu state, closes on Escape, and restores focus", async () => {
+       renderHeader();
+       const toggle = screen.getByRole("button", { name: "Open Menu" });
+       expect(toggle).toHaveAttribute("aria-expanded", "false");
+       expect(toggle).toHaveAttribute("aria-controls", "primary-navigation");
+       await user.click(toggle);
+       expect(toggle).toHaveAttribute("aria-expanded", "true");
+       await user.keyboard("{Escape}");
+       expect(toggle).toHaveAttribute("aria-expanded", "false");
+       expect(toggle).toHaveFocus();
+   });
 
-       // Initially, the menu should be hidden
-       expect(nav.classList.contains("hidden")).toBe(true);
-
-       // Click the hamburger button to show the menu
-       await user.click(hamburgerButton);
-       expect(nav.classList.contains("hidden")).toBe(true);
-
-       // Click the hamburger button again to hide the menu
-       await user.click(hamburgerButton);
-       expect(nav.classList.contains("hidden")).toBe(true);
+   test("navigates to real pages and closes the mobile menu after selection", async () => {
+       renderHeader();
+       await user.click(screen.getByRole("button", { name: "Open Menu" }));
+       for (const [label, href] of [["Home", "/"], ["About", "/about"], ["Writing", "/blogs"], ["Contact", "/contact"]]) {
+           expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", href);
+       }
+       expect(screen.queryByRole("link", { name: "Work" })).not.toBeInTheDocument();
+       const about = screen.getByRole("link", { name: "About" });
+       about.addEventListener("click", event => event.preventDefault());
+       await user.click(about);
+       expect(screen.getByRole("button", { name: "Open Menu" })).toHaveAttribute("aria-expanded", "false");
    });
 
    test("should show the menu when hamburger button is clicked on mobile", async () => {

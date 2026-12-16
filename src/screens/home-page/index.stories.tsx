@@ -4,7 +4,6 @@ import Index from './index';
 import { mockMySkills } from '@/mocks/my-skills';
 import { basicInfoMock } from '@/mocks/basic-info';
 import { http, HttpResponse } from 'msw';
-import { mockProjectListingData } from '@/mocks/project-listing';
 import { mockBlogListingData } from '@/mocks/recent-blogs';
 import HeaderComponent from '@/components/site/header/Header';
 
@@ -50,14 +49,6 @@ export const Default: Story = {
               status: 200
             }
           );
-        }),
-
-        http.get('*/api/projects', () => {
-          return HttpResponse.json({
-            data: mockProjectListingData,
-            success: true,
-            message: 'Fetched project listing successfully',
-          });
         }),
 
         http.get('*/api/blogs', () => {

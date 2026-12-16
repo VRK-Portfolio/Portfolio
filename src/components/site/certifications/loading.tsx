@@ -2,6 +2,25 @@ import Card from "@/block/ui/card/Card";
 import SectionHeading from "@/block/site/section-heading/section-heading";
 
 const CertificationLoading = ({ type = 'site' }: { type?: 'admin' | 'site' }) => {
+    if (type === 'site') {
+        return (
+            <section role="status" aria-label="Loading certifications" aria-busy="true" className="cmp-certification studio-credentials">
+                <div className="container">
+                    <p className="studio-eyebrow">02 / Always a student</p>
+                    <SectionHeading title="Certifications" subtitle="Learning that supports the work." />
+                    <div className="studio-credential-list animate-pulse motion-reduce:animate-none" aria-hidden="true">
+                        {Array.from({ length: 3 }, (_, index) => (
+                            <div className="studio-credential" key={index}>
+                                <div className="studio-credential__mark shimmer" />
+                                <div><div className="shimmer h-3 w-1/3 mb-3" /><div className="shimmer h-6 w-3/4 mb-4" /><div className="shimmer h-4 w-1/2" /></div>
+                                <div className="studio-credential__link shimmer w-32" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+    }
     return (
         <>
             <div role="status" aria-label="Loading certifications" className={`cmp-certification cmp-my-skills ${type === 'admin' ? 'cmp-admin__type' : ''}`}>

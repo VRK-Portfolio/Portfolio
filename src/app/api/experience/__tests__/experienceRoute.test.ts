@@ -11,12 +11,10 @@ vi.mock("@/libs/db", () => ({ connectDB }));
 const experience = {
     company: "Example Company",
     location: "Remote",
-    responsibilites: ["Architecture"],
     positions: [{
         role: "Engineer",
         startDate: "2024-02-29",
         isCurrentPosition: true,
-        description: "Building accessible applications.",
     }],
 };
 const validId = "507f1f77bcf86cd799439011";
@@ -69,6 +67,17 @@ describe("Experience API routes", () => {
             company: experience.company,
             positions: [{ ...experience.positions[0], startDate: "2024-02-29T00:00:00.000Z" }],
         });
+
+    });
+
+    test("omits retired fields from legacy records without rewriting stored content", async () => {
+        const legacy = { ...experience, responsibilites: ["Architecture"], positions: [{ ...experience.positions[0], description: "Legacy content" }] };
+        const { insertedId } = await Experience.collection.insertOne(legacy);
+        const response = await GET();
+        const { data } = await response.json();
+        expect(data[0]).not.toHaveProperty("responsibilites");
+        expect(data[0].positions[0]).not.toHaveProperty("description");
+        expect(await Experience.collection.findOne({ _id: insertedId })).toMatchObject(legacy);
     });
 
     test("POST rejects invalid nested fields without writing to the database", async () => {
