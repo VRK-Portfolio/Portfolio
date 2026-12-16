@@ -3,7 +3,7 @@
 @layer components {
     .cmp-my-experience {
         .cmp-my-experience__list {
-            @apply flex flex-col gap-5
+            @apply flex flex-col gap-5;
         }
 
         .cmp-my-experience__duration {
@@ -13,13 +13,24 @@
         .cmp-my-experience__description {
             @apply text-[15px] leading-6;
         }
-
-        &:not(.cmp-admin__type) {
-                    .cmp-my-experience__item {
-            @apply relative after:absolute;
-            @apply after:w-4 after:h-4 after:bg-blue-500 after:rounded-full after:top-2.5 after:left-[-38.5px] lg:after:left-[-38px];
-            @apply before:w-6 before:h-6 before:border before:border-blue-500 before:rounded-full before:absolute before:top-1.5 before:left-[-42px];
-        }
-        }
     }
+}
+
+.studio-career > .container > .studio-eyebrow { margin-bottom: 0.75rem; }
+.studio-career .cmp-section-heading { text-align: left; margin-block: 0 2rem; }
+.studio-career .cmp-section-heading__title::after { display: none; }
+.studio-career__list { border-top: 1px solid var(--studio-line); }
+.studio-career__entry { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 2rem; padding-block: 1.75rem; border-bottom: 1px solid var(--studio-line); }
+.studio-career__company h3 { font-size: 1.15rem; line-height: 1.5; letter-spacing: -0.035em; font-weight: 500; margin-bottom: 0.4rem; }
+.studio-career__company > p { font-size: 0.75rem; color: var(--studio-muted); }
+.studio-career__roles { display: flex; flex-direction: column; gap: 1.25rem; }
+.studio-career__role { display: flex; justify-content: space-between; align-items: baseline; gap: 1.25rem; }
+.studio-career__role > p:first-child { font-size: 0.9rem; line-height: 1.6; }
+.studio-career__dates { flex-shrink: 0; color: var(--studio-muted); white-space: nowrap; }
+.studio-career__dates, .studio-career__dates :not(.sr-only) { font-family: var(--studio-mono); font-size: 0.65rem; }
+.studio-career__present { color: var(--studio-accent); }
+
+@media (max-width: 700px) {
+    .studio-career__entry { grid-template-columns: 1fr; gap: 1.25rem; padding-block: 1.5rem; }
+    .studio-career__role { flex-direction: column; gap: 0.25rem; }
 }

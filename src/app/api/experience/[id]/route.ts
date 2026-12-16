@@ -28,7 +28,7 @@ export const PUT = withAuth(async (request: Request, { params }: { params: Promi
             return NextResponse.json({ error: "Request body is required", success: false }, { status: 400 });
         }
 
-        const experience = await Experience.findByIdAndUpdate(id, body, { new: true });
+        const experience = await Experience.findByIdAndUpdate(id, isValid.data, { new: true, runValidators: true });
         if (!experience) {
             return NextResponse.json({ error: "Experience not found", success: false }, { status: 404 });
         }

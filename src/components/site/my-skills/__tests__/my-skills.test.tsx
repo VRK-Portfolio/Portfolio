@@ -30,14 +30,14 @@ describe("MySkillsComponent", () => {
         const script = container.querySelector('#Skills script[type="application/ld+json"]')!;
         const person = JSON.parse(script.textContent!)["@graph"][0];
         expect(person["@id"]).toBe("https://www.vijayrameshkumar.dev/#person");
-        expect(person.knowsAbout).toEqual([...new Set(mockMySkills.flatMap(skill => [skill.name, ...skill.capabilities]))]);
+        expect(person.knowsAbout).toEqual([...new Set(mockMySkills.map(skill => skill.name))]);
     });
 
     test("should show the site heading without admin controls by default", async () => {
         renderSkillComponent();
         await screen.findByText(mockMySkills[0].name);
         expect(screen.getByRole("heading", { name: "My Skills", level: 2 })).toBeInTheDocument();
-        expect(screen.getByText("Skilled full-stack engineer developing efficient frontend, backend, and database solutions.")).toBeInTheDocument();
+        expect(screen.getByText("The tools behind the work.")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Add Skill" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
@@ -55,19 +55,21 @@ describe("MySkillsComponent", () => {
         expect(modalOpen).not.toHaveBeenCalled();
     });
 
-    test("should display all fetched skills and their capabilities", async () => {
+    test("groups all skills under their category once without cards or capability clutter", async () => {
         renderSkillComponent();
         await screen.findByText(mockMySkills[0].name);
         expect(screen.getAllByRole("listitem")).toHaveLength(mockMySkills.length);
-        for (const [index, skill] of mockMySkills.entries()) {
-            const item = within(screen.getAllByRole("listitem")[index]);
+        for (const category of new Set(mockMySkills.map(skill => skill.category))) {
+            expect(screen.getAllByRole("heading", { name: category, level: 3 })).toHaveLength(1);
+        }
+        for (const skill of mockMySkills) {
+            const group = within(screen.getByRole("list", { name: skill.category }));
+            const element = group.getByText(skill.name).closest("li")!;
+            const item = within(element);
             expect(item.getByText(skill.name)).toBeInTheDocument();
             expect(item.queryByRole("heading")).not.toBeInTheDocument();
-            expect(item.getByRole("img", { name: `${skill.name} Skill Icon` })).toBeInTheDocument();
-            expect(item.getByText(skill.category)).toBeInTheDocument();
-            for (const capability of skill.capabilities) {
-                expect(item.getByText(capability)).toBeInTheDocument();
-            }
+            expect(element.querySelector("img")).toHaveAttribute("alt", "");
+            expect(element.querySelector(".cmp-card")).not.toBeInTheDocument();
         }
     });
 
@@ -105,7 +107,7 @@ describe("MySkillsComponent", () => {
             scenario: "schema-invalid skill data",
             response: () => HttpResponse.json({
                 success: true,
-                data: [{ ...mockMySkills[0], capabilities: "not an array" }],
+                data: [{ ...mockMySkills[0], category: 42 }],
             }),
         },
     ])("should stop loading without rendering skills after $scenario", async ({ response }) => {
@@ -120,8 +122,8 @@ describe("MySkillsComponent", () => {
         expect(screen.getByRole("list")).toBeEmptyDOMElement();
     });
 
-    test("should render a skill without capability badges when its capabilities are empty", async () => {
-        const skill = { ...mockMySkills[0], capabilities: [] };
+    test("renders compact skills without retired capability badges", async () => {
+        const skill = mockMySkills[0];
         server.use(
             http.get("*/api/my-skills", () => HttpResponse.json<ApiGetResponse<MySkillsType[]>>({
                 success: true,
@@ -132,7 +134,7 @@ describe("MySkillsComponent", () => {
         await screen.findByText(skill.name);
 
         expect(screen.getAllByRole("listitem")).toHaveLength(1);
-        expect(screen.getByRole("img", { name: `${skill.name} Skill Icon` })).toBeInTheDocument();
+        expect(container.querySelector("img")).toHaveAttribute("alt", "");
         expect(screen.getByText(skill.category)).toBeInTheDocument();
         expect(container.querySelector(".cmp-my-skills__list-item-capability")).not.toBeInTheDocument();
     });
@@ -140,7 +142,7 @@ describe("MySkillsComponent", () => {
     test("should retain existing skills during a background refetch and then render updated data", async () => {
         const { container, queryClient } = renderSkillComponent();
         await screen.findByText(mockMySkills[0].name);
-        const updatedSkill = { ...mockMySkills[0], name: "Updated HTML", capabilities: ["Updated capability"] };
+        const updatedSkill = { ...mockMySkills[0], name: "Updated HTML" };
         const { promise: responseReady, resolve: completeRefetch } = Promise.withResolvers<void>();
         server.use(
             http.get("*/api/my-skills", async () => {
@@ -167,7 +169,6 @@ describe("MySkillsComponent", () => {
         }
 
         expect(await screen.findByText(updatedSkill.name)).toBeInTheDocument();
-        expect(screen.getByText(updatedSkill.capabilities[0])).toBeInTheDocument();
         expect(screen.queryByText(mockMySkills[0].name)).not.toBeInTheDocument();
         expect(screen.getAllByRole("listitem")).toHaveLength(1);
     });

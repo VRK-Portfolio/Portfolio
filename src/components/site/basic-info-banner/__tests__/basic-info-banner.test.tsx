@@ -23,7 +23,7 @@ describe("BasicInfoBanner", () => {
         expect(container.querySelector('script[type="application/ld+json"]')).not.toBeInTheDocument();
         expect(screen.queryByRole("img")).not.toBeInTheDocument();
 
-        await screen.findByRole("heading", { name: `${basicInfoMock[0].name} - Mastra AI & EDS Frontend Engineer` });
+        await screen.findByText(basicInfoMock[0].name);
         expect(container.querySelector(".animate-pulse")).not.toBeInTheDocument();
         const script = container.querySelector('.cmp-basic-info-banner script[type="application/ld+json"]')!;
         const data = JSON.parse(script.textContent!);
@@ -37,11 +37,14 @@ describe("BasicInfoBanner", () => {
 
     test("should display the basic info banner content", async () => {
         renderBasicInfoBanner();
-        expect(await screen.findByRole("heading", { name: `${basicInfoMock[0].name} - Mastra AI & EDS Frontend Engineer` })).toBeInTheDocument();
+        expect(await screen.findByText(basicInfoMock[0].name)).toBeInTheDocument();
         expect(screen.queryByRole("heading", { name: basicInfoMock[0].bio })).not.toBeInTheDocument();
         expect(screen.queryByRole("navigation", { name: "Share this page" })).not.toBeInTheDocument();
-        expect(screen.getByText(basicInfoMock[0].about_me)).toBeInTheDocument();
+        expect(screen.queryByText(basicInfoMock[0].about_me)).not.toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(basicInfoMock[0].name);
         expect(screen.getByText(basicInfoMock[0].bio)).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "About me" })).toHaveAttribute("href", "/about");
+        expect(screen.getByRole("link", { name: "Read my writing" })).toHaveAttribute("href", "/blogs");
     });
 
     test("should display the avatar image", async () => {
@@ -83,5 +86,7 @@ describe("BasicInfoBanner", () => {
         expect(screen.queryByText(basicInfoMock[0].name)).not.toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Portfolio portrait" })).toBeInTheDocument();
         expect(screen.queryByRole("navigation", { name: "Social profiles" })).not.toBeInTheDocument();
+        expect(screen.getByRole("alert")).toHaveTextContent("Profile could not be loaded.");
+        expect(screen.getByRole("button", { name: "Retry profile" })).toBeInTheDocument();
     });
 });

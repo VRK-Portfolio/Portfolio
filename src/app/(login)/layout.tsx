@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import "./../styles/globals.css";
+import "./../styles/portfolio.css";
 
 
 export const metadata: Metadata = {
-  title: "Vijay Rameshkumar | Portfolio",
-  description: "Full Stack Software Engineer with expertise in building scalable web applications",
+  title: "Sign in | Vijay Rameshkumar",
+  description: "Sign in to manage your professional profile and technical writing.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`h-full antialiased`}
+      className="portfolio-document h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">
-        <main>
+      <body className="studio-auth">
+        <main className="studio-auth__main">
           {children}
         </main>
       </body>

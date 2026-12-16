@@ -52,9 +52,7 @@ describe("AddEditSkills", () => {
         const user = userEvent.setup();
         const file = new File(["icon contents"], "react.svg", { type: "image/svg+xml" });
         await user.type(screen.getByPlaceholderText("Name"), "React");
-        await user.type(screen.getByPlaceholderText("Level"), "Advanced");
         await user.type(screen.getByPlaceholderText("Category"), "Frontend");
-        await user.type(screen.getByPlaceholderText("Type and press Enter to add capability..."), "Hooks{Enter}");
         await user.upload(screen.getByPlaceholderText("Icon"), file);
         return { user, file };
     };
@@ -69,7 +67,8 @@ describe("AddEditSkills", () => {
         renderForm();
 
         expect(screen.getByPlaceholderText("Name")).toHaveValue("");
-        expect(screen.getByPlaceholderText("Level")).toHaveValue("");
+        expect(screen.queryByPlaceholderText("Level")).not.toBeInTheDocument();
+        expect(screen.queryByRole("textbox", { name: "Capabilities" })).not.toBeInTheDocument();
         expect(screen.getByPlaceholderText("Category")).toHaveValue("");
         expect(screen.getByPlaceholderText("Icon")).toHaveAttribute("type", "file");
         expect(screen.getByPlaceholderText("Icon")).toHaveAttribute("accept", ".svg,.png,.jpg,.jpeg,.webp");
@@ -85,9 +84,7 @@ describe("AddEditSkills", () => {
 
         for (const message of [
             "Skill Name is required",
-            "Level is required",
             "Category is required",
-            "At least one capability is required",
             "Icon is required",
         ]) {
             expect(await screen.findByText(message)).toBeInTheDocument();
@@ -99,52 +96,6 @@ describe("AddEditSkills", () => {
         expect(screen.getByRole("textbox", { name: "Skill Name" })).toHaveAccessibleDescription("Skill Name is required");
     });
 
-    test("should trim capabilities, prevent duplicates and ignore whitespace-only entries", async () => {
-        const user = userEvent.setup();
-        renderForm();
-        const input = screen.getByPlaceholderText("Type and press Enter to add capability...");
-
-        await user.type(input, "  Hooks  {Enter}");
-        expect(screen.getByText("Hooks")).toBeInTheDocument();
-        expect(input).toHaveValue("");
-        await user.type(input, "Hooks{Enter}");
-        expect(screen.getAllByText("Hooks")).toHaveLength(1);
-        await user.clear(input);
-        await user.type(input, "   {Enter}");
-        expect(screen.getAllByRole("button", { name: "Close" })).toHaveLength(1);
-        expect(hooks.createSkill).not.toHaveBeenCalled();
-    });
-
-    test("should remove capabilities and validate when the final capability is removed", async () => {
-        const user = userEvent.setup();
-        renderForm();
-        const input = screen.getByPlaceholderText("Type and press Enter to add capability...");
-        await user.type(input, "Hooks{Enter}Components{Enter}");
-
-        await user.click(screen.getAllByRole("button", { name: "Close" })[0]);
-        expect(screen.queryByText("Hooks")).not.toBeInTheDocument();
-        expect(screen.getByText("Components")).toBeInTheDocument();
-        await user.click(screen.getByRole("button", { name: "Close" }));
-
-        expect(screen.queryByText("Components")).not.toBeInTheDocument();
-        expect(await screen.findByText("At least one capability is required")).toBeInTheDocument();
-        expect(hooks.createSkill).not.toHaveBeenCalled();
-    });
-
-    test("should clear capability validation after adding a capability", async () => {
-        const user = userEvent.setup();
-        renderForm();
-        await user.click(screen.getByRole("button", { name: "Submit" }));
-        expect(await screen.findByText("At least one capability is required")).toBeInTheDocument();
-
-        await user.type(screen.getByPlaceholderText("Type and press Enter to add capability..."), "Hooks{Enter}");
-
-        expect(screen.getByText("Hooks")).toBeInTheDocument();
-        await waitFor(() => {
-            expect(screen.queryByText("At least one capability is required")).not.toBeInTheDocument();
-        });
-    });
-
     test("should create a skill with its selected icon and close only after success", async () => {
         const { setModalState } = renderForm();
         const { user, file } = await fillAddForm();
@@ -153,10 +104,8 @@ describe("AddEditSkills", () => {
         await waitFor(() => expect(hooks.createSkill).toHaveBeenCalledTimes(1));
         expect(hooks.createSkill).toHaveBeenCalledWith({
             name: "React",
-            proficiency: "Advanced",
             category: "Frontend",
-            capabilities: ["Hooks"],
-            icon: expect.objectContaining({ 0: file, length: 1 }),
+            icon: file,
         }, {
             onSuccess: expect.any(Function),
             onError: expect.any(Function),
@@ -181,7 +130,6 @@ describe("AddEditSkills", () => {
 
         expect(screen.getByText("Failed to create skill")).toBeInTheDocument();
         expect(screen.getByPlaceholderText("Name")).toHaveValue("React");
-        expect(screen.getByText("Hooks")).toBeInTheDocument();
         expect(setModalState).not.toHaveBeenCalled();
         await user.click(screen.getByRole("button", { name: "Submit" }));
         await waitFor(() => expect(hooks.createSkill).toHaveBeenCalledTimes(2));
@@ -192,15 +140,11 @@ describe("AddEditSkills", () => {
         expect(setModalState).toHaveBeenCalledExactlyOnceWith(closedModal);
     });
 
-    test("should prepopulate edit fields and capabilities from the selected skill", async () => {
+    test("should prepopulate the compact edit fields from the selected skill", async () => {
         renderForm(editModal);
 
         await waitFor(() => expect(screen.getByPlaceholderText("Name")).toHaveValue(skill.name));
-        expect(screen.getByPlaceholderText("Level")).toHaveValue(skill.proficiency);
         expect(screen.getByPlaceholderText("Category")).toHaveValue(skill.category);
-        for (const capability of skill.capabilities) {
-            expect(screen.getByText(capability)).toBeInTheDocument();
-        }
         expect(screen.getByText("Update Icon (Optional)")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Update Skill" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();
@@ -235,7 +179,7 @@ describe("AddEditSkills", () => {
         await waitFor(() => expect(hooks.updateSkill).toHaveBeenCalledTimes(1));
         expect(hooks.updateSkill.mock.calls[0][0]).toEqual({
             ...skill,
-            icon: expect.objectContaining({ 0: file, length: 1 }),
+            icon: file,
         });
         expect(hooks.createSkill).not.toHaveBeenCalled();
     });
@@ -295,7 +239,7 @@ describe("AddEditSkills", () => {
         rerender(<AddEditSkills modalState={addModal} setModalState={setModalState} />);
 
         await waitFor(() => expect(screen.getByPlaceholderText("Name")).toHaveValue(""));
-        expect(screen.getByPlaceholderText("Level")).toHaveValue("");
+        expect(screen.queryByPlaceholderText("Level")).not.toBeInTheDocument();
         expect(screen.getByPlaceholderText("Category")).toHaveValue("");
         expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
@@ -310,12 +254,7 @@ describe("AddEditSkills", () => {
         rerender(<AddEditSkills modalState={{ ...editModal, skillId: otherSkill._id }} setModalState={setModalState} />);
 
         await waitFor(() => expect(screen.getByPlaceholderText("Name")).toHaveValue(otherSkill.name));
-        for (const capability of otherSkill.capabilities) {
-            expect(screen.getByText(capability)).toBeInTheDocument();
-        }
-        for (const capability of skill.capabilities) {
-            expect(screen.queryByText(capability)).not.toBeInTheDocument();
-        }
+        expect(screen.getByPlaceholderText("Category")).toHaveValue(otherSkill.category);
     });
 
     test.each([addModal, editModal])("should close the $mode form without saving when Cancel is clicked", async (modalState) => {

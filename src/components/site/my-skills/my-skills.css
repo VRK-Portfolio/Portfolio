@@ -6,19 +6,38 @@
             @apply pt-10 justify-items-center;
         }
         .cmp-my-skills__list-item {
-            @apply inline-flex flex-col justify-center items-center gap-3 min-w-full;  
+            @apply inline-flex flex-col justify-center items-center gap-3 min-w-full;
         }
-        
         .cmp-card {
             @apply w-full pt-4;
         }
         .cmp-my-skills__content {
             @apply flex mb-4 items-center gap-3;
         }
-
         .cmp-my-skills__list-item-title {
             @apply text-lg font-bold;
         }
-
     }
+}
+
+.studio-toolkit > .container > .studio-eyebrow { margin-bottom: 0.75rem; }
+.studio-toolkit .cmp-section-heading { text-align: left; margin-block: 0 2rem; }
+.studio-toolkit .cmp-section-heading__title::after { display: none; }
+.studio-skill-groups { border-top: 1px solid var(--studio-line); }
+.studio-skill-group { display: grid; grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr); gap: 2rem; align-items: baseline; padding-block: 1.75rem; border-bottom: 1px solid var(--studio-line); }
+.studio-skill-group__category { font-family: var(--studio-mono); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.65rem; line-height: 1.8; color: var(--studio-muted); max-width: 15rem; }
+.studio-skill-group__items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 1.5rem; }
+.studio-skill { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.studio-skill > span:last-child { font-size: 0.9rem; line-height: 1.6; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.studio-skill__icon { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 5px; background: var(--studio-surface); }
+.studio-skill__icon img { width: 24px; height: 24px; object-fit: contain; }
+
+@media (max-width: 900px) {
+    .studio-skill-group__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+    .studio-skill-group { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.5rem; }
+    .studio-skill-group__category { max-width: none; }
+    .studio-skill-group__items { gap: 1rem; }
 }

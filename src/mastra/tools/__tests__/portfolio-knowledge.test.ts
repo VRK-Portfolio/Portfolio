@@ -21,8 +21,7 @@ async function seedPortfolio() {
         website_url: "https://example.com", address: "Saved City",
     });
     const skills = await MySkillsModel.create(Array.from({ length: 7 }, (_, index) => ({
-        name: `SavedSkill${index}`, category: "Frontend", capabilities: [`Saved capability ${index}`],
-        proficiency: "Advanced", icon: "code",
+        name: `SavedSkill${index}`, category: "Frontend", icon: "code",
     })));
     await CertificationModel.create(Array.from({ length: 6 }, (_, index) => ({
         title: `Certificate ${index}`, issuer: `Issuer ${index}`, issueDate: new Date("2025-01-02"),
@@ -30,10 +29,10 @@ async function seedPortfolio() {
         credentialURL: `https://example.com/cert-${index}`, skillsCoverd: [skills[index].name],
     })));
     await Experience.create({
-        company: "Saved Company", location: "Saved City", responsibilites: ["Saved responsibility"],
+        company: "Saved Company", location: "Saved City",
         positions: [
-            { role: "Previous Developer", startDate: new Date("2020-01-01"), endDate: new Date("2022-01-01"), isCurrentPosition: false, description: "<p>Saved previous duties</p>" },
-            { role: "Current Developer", startDate: new Date("2022-01-01"), isCurrentPosition: true, description: "<p>Saved current duties</p>" },
+            { role: "Previous Developer", startDate: new Date("2020-01-01"), endDate: new Date("2022-01-01"), isCurrentPosition: false },
+            { role: "Current Developer", startDate: new Date("2022-01-01"), isCurrentPosition: true },
         ],
     });
     await BlogModel.create([
@@ -102,10 +101,10 @@ describe("Complete live portfolio evidence", () => {
 
     test("uses live updates without requiring re-ingestion and removes deleted blogs from evidence", async () => {
         await seedPortfolio();
-        await MySkillsModel.updateOne({ name: "SavedSkill6" }, { capabilities: ["Updated capability"] });
+        await MySkillsModel.updateOne({ name: "SavedSkill6" }, { category: "Updated category" });
         await BlogModel.deleteOne({ slug: "react-hook-form" });
         const result = await retrievePortfolioKnowledge({ question: "Describe his capabilities and blog posts" });
-        expect(JSON.stringify(result.matches)).toContain("Updated capability");
+        expect(JSON.stringify(result.matches)).toContain("Updated category");
         expect(JSON.stringify(result.matches)).not.toContain("Saved form guidance");
         expect(JSON.parse(result.matches[0]).counts.publishedBlogs).toBe(1);
     });

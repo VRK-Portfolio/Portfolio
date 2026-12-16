@@ -52,7 +52,7 @@ describe("MySkillsScreen", () => {
         const dialog = within(screen.getByRole("dialog"));
         expect(dialog.getByRole("heading", { name: "Add Skill" })).toBeInTheDocument();
         expect(dialog.getByPlaceholderText("Name")).toHaveValue("");
-        expect(dialog.getByPlaceholderText("Level")).toHaveValue("");
+        expect(dialog.queryByPlaceholderText("Level")).not.toBeInTheDocument();
         expect(dialog.getByPlaceholderText("Category")).toHaveValue("");
         expect(dialog.getByRole("button", { name: "Submit" })).toBeInTheDocument();
         expect(dialog.queryByRole("button", { name: "Update Skill" })).not.toBeInTheDocument();
@@ -69,11 +69,8 @@ describe("MySkillsScreen", () => {
         const dialog = within(screen.getByRole("dialog"));
         expect(dialog.getByRole("heading", { name: "Edit Skill" })).toBeInTheDocument();
         await waitFor(() => expect(dialog.getByPlaceholderText("Name")).toHaveValue(selectedSkill.name));
-        expect(dialog.getByPlaceholderText("Level")).toHaveValue(selectedSkill.proficiency);
+        expect(dialog.queryByPlaceholderText("Level")).not.toBeInTheDocument();
         expect(dialog.getByPlaceholderText("Category")).toHaveValue(selectedSkill.category);
-        for (const capability of selectedSkill.capabilities) {
-            expect(dialog.getByText(capability)).toBeInTheDocument();
-        }
         expect(dialog.getByRole("button", { name: "Update Skill" })).toBeInTheDocument();
         expect(dialog.getByText("Update Icon (Optional)")).toBeInTheDocument();
         expect(dialog.queryByRole("button", { name: "Submit" })).not.toBeInTheDocument();

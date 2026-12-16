@@ -1,45 +1,39 @@
-@reference './../../../app/styles/globals.css';
-
 @layer components {
     .cmp-header {
-        --menu-height: calc(100vh - 60px);
-        @apply bg-background flex justify-between shadow-md items-center h-15 fixed w-full z-10 top-0;
-        .cmp-header__logo {
-            @apply flex-1 lg:flex-none;
-            a {
-                @apply uppercase font-bold text-lg ;
-            }
-        }
-        a {
-            @apply text-sm text-foreground h-15 inline-flex items-center;
-        }
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 40;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        background: var(--background);
+        border-bottom: 1px solid var(--studio-line, #deded8);
+    }
 
-        .cmp-header__menu {
-            @apply flex items-center ml-1;
-        }
+    .cmp-header > .container { width: min(1280px, 100%); padding-inline: clamp(1.25rem, 5vw, 4rem); gap: 1rem; }
+    .cmp-header__logo a { display: flex; align-items: center; gap: 0.9rem; color: var(--foreground); }
+    .cmp-header__monogram { font-weight: 800; font-size: 2rem; letter-spacing: -0.1em; }
+    .cmp-header__monogram span { color: var(--studio-accent, #2457f5); font-size: inherit; }
+    .cmp-header__name { font-size: 0.8rem; font-weight: 600; }
+    .cmp-header__menu { display: flex; align-items: center; gap: 1.5rem; margin-left: auto; }
+    .cmp-header__nav ul { display: flex; align-items: center; gap: 1.75rem; }
+    .cmp-header__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--studio-muted, #575b61); font-size: 0.8rem; }
+    .cmp-header__nav a:hover, .cmp-header__nav a[aria-current="page"] { color: var(--studio-accent, #2457f5); }
+    .cmp-header__nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.5rem; }
+    .cmp-header__theme.cmp-button, .cmp-header__hamburger { width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--studio-line, #deded8); border-radius: 50%; cursor: pointer; color: var(--foreground); background: transparent; }
+    .cmp-header__theme.cmp-button { display: inline-flex; }
+    .cmp-header__hamburger { display: flex; }
+    .cmp-header__hamburger:hover { background: var(--studio-surface, #eee); }
 
-        .cmp-header__theme.cmp-button,
-        .cmp-header__hamburger.cmp-button {
-            @apply h-8 w-8 p-2 inline-flex items-center;
-        }
-        nav.cmp-header__nav {
-            @apply fixed bg-background shadow-lg top-15 left-0 w-full lg:w-auto mt-1 max-h-[var(--menu-height)] overflow-y-auto;
-            @apply  lg:mt-0 lg:static lg:shadow-none;
-            ul {
-                @apply flex flex-col h-full;
-                @apply lg:flex-row;
-                li {
-                    @apply list-none;
-                    a {
-                        @apply hover:bg-gray-100 hover:text-foreground px-4 w-full;
-                        @apply dark:hover:bg-gray-900;
+    @media (max-width: 1023px) {
+        .cmp-header__nav { position: absolute; top: 79px; left: 0; width: 100%; padding: 1rem 1.5rem 1.5rem; background: var(--background); border-bottom: 1px solid var(--studio-line, #deded8); max-height: calc(100dvh - 80px); overflow-y: auto; }
+        .cmp-header__nav ul { align-items: stretch; flex-direction: column; gap: 0.25rem; }
+        .cmp-header__nav a { width: 100%; padding-inline: 0.5rem; }
+    }
 
-                        &.active {
-                            @apply bg-blue-500;
-                        }
-                    }
-                }
-            }
-        }
+    @media (max-width: 420px) {
+        .cmp-header__name { max-width: 8rem; line-height: 1.3; }
+        .cmp-header__menu { gap: 0; }
     }
 }

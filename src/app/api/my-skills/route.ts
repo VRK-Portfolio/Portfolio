@@ -11,7 +11,9 @@ export const GET = async (): Promise<NextResponse<ApiGetResponse<MySkillsType[] 
         await connectDB();
         const skills = await MySkillsModel.find<MySkillsType>();
         return NextResponse.json({
-            data: skills,
+            data: skills.map(skill => ({
+                _id: String(skill._id), name: skill.name, icon: skill.icon, category: skill.category,
+            })),
             success: true,
             message: 'Skills fetched successfully'
         }, { status: 200 });

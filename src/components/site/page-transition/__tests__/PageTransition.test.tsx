@@ -34,7 +34,7 @@ describe("Public page transitions", () => {
         );
         const overlay = container.querySelector(".cmp-page-transition");
         expect(overlay).toHaveClass("cmp-page-transition--loading");
-        expect(screen.getByRole("status")).toHaveTextContent("Loading page...");
+        expect(screen.getByRole("status")).toHaveTextContent("Loading page\u2026");
         expect(container.querySelector("[aria-busy]")).toHaveAttribute("aria-busy", "true");
         expect(overlay).toHaveAttribute("aria-hidden", "false");
 

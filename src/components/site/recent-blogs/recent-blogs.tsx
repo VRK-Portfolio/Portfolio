@@ -4,7 +4,6 @@ import SectionHeading from "@/block/site/section-heading/section-heading";
 import Badge from "@/block/ui/badge/Badge";
 import Button from "@/block/ui/button/Button";
 import Card from "@/block/ui/card/Card";
-import CardLoading from "@/block/ui/card/CardLoading";
 import { htmlToPlainText, truncateText } from "@/libs/utils";
 import { TransitionLink as Link } from "@/components/site/page-transition/PageTransition";
 import './recent-blogs.css';
@@ -12,6 +11,7 @@ import { MoveUpRight } from "lucide-react";
 import { useBlogListing } from "@/hooks/useBlogListing";
 import StructuredData from "@/components/site/structured-data/StructuredData";
 import { blogsStructuredData } from "@/libs/structured-data";
+import BlogCard, { BlogCardLoading } from "./BlogCard";
 
 interface RecentBlogsProps {
     title?: string;
@@ -33,11 +33,11 @@ const RecentBlogsComponent = ({ title = 'Recent Blogs', headingTag = 'h2', maxCo
     if (isLoading) {
         if (type === 'site') {
             return (
-                <section id="Blogs" role="status" aria-label="Loading blogs" aria-busy="true" className={`cmp-recent-blogs ${className ?? ''}`}>
+                <section id="Blogs" role="status" aria-label="Loading blogs" aria-busy="true" className={`cmp-recent-blogs studio-journal ${headingTag === 'h1' ? 'studio-journal--index' : ''} ${className ?? ''}`}>
                     <div className="container">
                         <SectionHeading Tag={headingTag} title={title} subtitle="Check out my latest blog posts" />
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {Array.from({ length: maxCount ?? 6 }, (_, index) => <CardLoading key={index} />)}
+                        <div className="studio-blog-grid">
+                            {Array.from({ length: maxCount ?? 6 }, (_, index) => <BlogCardLoading key={index} />)}
                         </div>
                     </div>
                 </section>
@@ -57,31 +57,44 @@ const RecentBlogsComponent = ({ title = 'Recent Blogs', headingTag = 'h2', maxCo
             </section>
         );
     }
+    if (type === 'site') {
+        return (
+            <section id="Blogs" className={`cmp-recent-blogs studio-journal ${headingTag === 'h1' ? 'studio-journal--index' : ''} ${className ?? ''}`}>
+                {visibleBlogs && <StructuredData data={blogsStructuredData(visibleBlogs, headingTag === 'h1')} />}
+                <div className="container">
+                    <header className={headingTag === 'h1' ? 'studio-page-intro' : 'studio-section-heading'}>
+                        <div>
+                            <p className="studio-eyebrow">The journal / Ideas in progress</p>
+                            <SectionHeading Tag={headingTag} title={title} subtitle="Field notes on frontend craft, useful AI, and the decisions in between." />
+                        </div>
+                        {headingTag !== 'h1' && <Link href="/blogs" className="studio-text-link">All writing <MoveUpRight size={16} aria-hidden="true" /></Link>}
+                    </header>
+                    {filteredBlogs?.length === 0 && <p className="studio-empty-state">No published blogs yet.</p>}
+                    <div className="studio-blog-grid">{visibleBlogs?.map(blog => <BlogCard key={blog._id ?? blog.slug} blog={blog} headingTag={headingTag === 'h1' ? 'h2' : 'h3'} />)}</div>
+                    {maxCount !== undefined && filteredBlogs && filteredBlogs.length > maxCount && (
+                        <div className="studio-journal__more"><Link href="/blogs" className="studio-text-link">View More <MoveUpRight size={16} aria-hidden="true" /></Link></div>
+                    )}
+                </div>
+            </section>
+        );
+    }
     return (
-        <section id="Blogs" className={`cmp-recent-blogs ${className ?? ''} ${type === 'admin' ? 'cmp-admin__type' : ''}`}>
-            {type === 'site' && visibleBlogs && (
-                <StructuredData data={blogsStructuredData(visibleBlogs, headingTag === 'h1')} />
-            )}
+        <section id="Blogs" className={`cmp-recent-blogs ${className ?? ''} cmp-admin__type`}>
             <div className="container">
 
                 {
-                    type === 'admin' ? (
+                    (
                         <>
                             <div className="cmp-admin__heading-actions">
                                 <SectionHeading Tag={headingTag} title={title} subtitle="Check out my latest blog posts" />
                                 <Button variant="primary" className='cmp-my-skills__add-skill w-40' onClick={() => modalOpen?.()}>New Blog</Button>
                             </div>
                         </>
-                    ) : (
-                        <>
-                            <SectionHeading Tag={headingTag} title={title} subtitle="Check out my latest blog posts" />
-                        </>
                     )
                 }
 
 
-                {type === 'admin' && deleteError && <p role="alert" className="mb-4 text-red-500">{deleteError}</p>}
-                {type === 'site' && filteredBlogs?.length === 0 && <p>No published blogs yet.</p>}
+                {deleteError && <p role="alert" className="mb-4 text-red-500">{deleteError}</p>}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {visibleBlogs && visibleBlogs.map(blog => (
                         <Card Tag="article" key={blog._id ?? blog.slug}>
@@ -103,17 +116,17 @@ const RecentBlogsComponent = ({ title = 'Recent Blogs', headingTag = 'h2', maxCo
                                 </p>
                             </Card.Body>
                             <Card.Footer>
-                                <Link className="cmp-recent-blogs__link-detail" href={`/blogs/${blog.slug}`} aria-label={`Click Here: ${blog.title}`}>
-                                    Click Here
+                                <Link className="cmp-recent-blogs__link-detail" href={`/blogs/${blog.slug}`} aria-label={`Read Article: ${blog.title}`}>
+                                    Read Article
                                     <span className="sr-only">: {blog.title}</span>
                                     <span>
-                                        <MoveUpRight className="size-4" />
+                                        <MoveUpRight className="size-4" aria-hidden="true" />
                                     </span>
                                 </Link>
 
 
                 {
-                    type === 'admin' ? (
+                    (
                         <>
                         <div className="cmp-admin__blog-actions mt-3 inline-flex gap-2 w-full">
                             <Button variant="primary" outline className='cmp-my-skills__add-skill w-40' disabled={!blog._id || !modalOpen} onClick={() => modalOpen?.(blog._id)}>Edit Blog</Button>
@@ -122,7 +135,7 @@ const RecentBlogsComponent = ({ title = 'Recent Blogs', headingTag = 'h2', maxCo
                             </Button>
                         </div>
                         </>
-                    ) : null
+                    )
                 }
                             </Card.Footer>
                         </Card>

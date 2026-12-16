@@ -17,7 +17,7 @@ export default function Dashboard() {
     const publishedCount = blogs.blogs?.filter(blog => blog.status === "published").length ?? 0;
     const draftCount = blogs.blogs?.filter(blog => blog.status === "draft").length ?? 0;
     const stats = [
-        { title: "Skills", value: skills.skillsCount, loading: skills.isSkillsLoading, error: skills.isSkillsError, href: "/admin/skills", icon: Code, tone: "blue", detail: "Tools and capabilities" },
+        { title: "Skills", value: skills.skillsCount, loading: skills.isSkillsLoading, error: skills.isSkillsError, href: "/admin/skills", icon: Code, tone: "blue", detail: "Tools and categories" },
         { title: "Certifications", value: certifications.certificationCount, loading: certifications.isLoading, error: certifications.isError, href: "/admin/certifications", icon: Award, tone: "amber", detail: "Professional credentials" },
         { title: "Companies", value: experience.experienceList.length, loading: experience.isLoading, error: experience.isError, href: "/admin/experience", icon: BriefcaseBusiness, tone: "emerald", detail: "Career experience" },
         { title: "Blog articles", value: blogs.blogCount, loading: blogs.isLoading, error: blogs.isError, href: "/admin/blogs", icon: BookOpen, tone: "violet", detail: "Drafts and published posts" },

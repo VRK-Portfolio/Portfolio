@@ -9,8 +9,6 @@ describe("MySkillsType", () => {
             name: "Example Skill",
             icon: "images/example-icon.png",
             category: "Example Category",
-            capabilities: ["Capability 1", "Capability 2"],
-            proficiency: "Intermediate"
         }];
     }
     test("should have a valid MySkillsType structure", () => {
@@ -26,5 +24,10 @@ describe("MySkillsType", () => {
     test("should not fail for an empty MySkillsType array", () => {
         const mySkillsSchema = z.array(MySkillsSchema);
         expect(mySkillsSchema.parse([])).toEqual([]);
+    });
+
+    test("strips retired fields from existing skill records", () => {
+        const skill = validMySkillsType()[0];
+        expect(MySkillsSchema.parse({ ...skill, capabilities: ["Legacy"], proficiency: "Advanced" })).toEqual(skill);
     });
 });

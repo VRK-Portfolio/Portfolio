@@ -21,10 +21,9 @@ const experience: ExperienceType = {
     _id: "507f1f77bcf86cd799439011",
     company: "Example Company",
     location: "Bengaluru",
-    responsibilites: ["Architecture", "Mentoring"],
     positions: [
-        { role: "Engineer", startDate: new Date("2020-01-01"), endDate: new Date("2022-12-31"), isCurrentPosition: false, description: "Built applications." },
-        { role: "Lead Engineer", startDate: new Date("2023-01-01"), isCurrentPosition: true, description: "Led development." },
+        { role: "Engineer", startDate: new Date("2020-01-01"), endDate: new Date("2022-12-31"), isCurrentPosition: false },
+        { role: "Lead Engineer", startDate: new Date("2023-01-01"), isCurrentPosition: true },
     ],
 };
 
@@ -87,62 +86,70 @@ describe("MyExperienceComponent", () => {
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
     });
 
-    test("renders the default site heading with formatted subtitle markup", () => {
+    test("renders a concise public heading without admin controls", () => {
         const { container } = render(<MyExperienceComponent />);
         expect(screen.getByRole("heading", { name: "My Experience", level: 2 })).toBeInTheDocument();
-        expect(container.querySelector("strong")).toHaveTextContent("9+ years of expertise");
+        expect(screen.getByText("9+ years of building for the web.")).toBeInTheDocument();
         expect(container.querySelector("section")).toHaveClass("cmp-my-experience");
         expect(container.querySelector("section")).not.toHaveClass("cmp-admin__type");
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
     });
 
     test("updates the experience subtitle when the query total changes", () => {
-        const { container, rerender } = render(<MyExperienceComponent />);
+        const { rerender } = render(<MyExperienceComponent />);
         hooks.totalExperience = 12;
         rerender(<MyExperienceComponent />);
-        expect(container.querySelector("strong")).toHaveTextContent("12+ years of expertise");
+        expect(screen.getByText("12+ years of building for the web.")).toBeInTheDocument();
     });
 
-    test("renders company details, responsibilities, positions and UTC date ranges", () => {
+    test("shows companies and every role with compact semantic year ranges instead of descriptions", () => {
         render(<MyExperienceComponent />);
         const entry = within(screen.getByRole("listitem"));
         expect(entry.getByRole("heading", { name: "Example Company" })).toBeInTheDocument();
         expect(entry.getByText("Bengaluru")).toBeInTheDocument();
-        for (const responsibility of experience.responsibilites) {
-            expect(entry.getByText(responsibility)).toBeInTheDocument();
-        }
-        expect(entry.getByText("1 January 2020 - Present")).toBeInTheDocument();
-        expect(entry.getByText("1 January 2020 - 31 December 2022")).toBeInTheDocument();
-        expect(entry.getByText("1 January 2023 - Present")).toBeInTheDocument();
+        expect(entry.getByText("Present")).toBeInTheDocument();
+        const dates = screen.getByRole("listitem").querySelectorAll("time");
+        expect([...dates].map(date => date.textContent)).toEqual(["2023", "2020", "2022"]);
+        expect(dates[0]).toHaveAttribute("datetime", "2023-01-01T00:00:00.000Z");
         for (const position of experience.positions) {
             expect(entry.getByText(position.role)).toBeInTheDocument();
-            expect(entry.getByText(position.description)).toBeInTheDocument();
         }
     });
 
-    test("uses the last position's end date for completed experiences", () => {
+    test("shows completed roles without a Present label", () => {
         hooks.experienceList = [{ ...experience, positions: [experience.positions[0]] }];
         render(<MyExperienceComponent />);
-        expect(screen.getAllByText("1 January 2020 - 31 December 2022")).toHaveLength(2);
+        expect(screen.getByText("2020")).toBeInTheDocument();
+        expect(screen.getByText("2022")).toBeInTheDocument();
+        expect(screen.queryByText("Present")).not.toBeInTheDocument();
     });
 
-    test("shows shared responsibilities once across companies, retains unique copy and preserves admin descriptions", () => {
+    test("keeps all company roles in both public and admin views", () => {
         hooks.experienceList = [
             experience,
             { ...experience, _id: "507f1f77bcf86cd799439012", company: "Second Company", positions: [
-                { ...experience.positions[0], description: "  Built   applications. " },
+                experience.positions[0],
             ] },
         ];
         const { container, rerender } = render(<MyExperienceComponent />);
-        expect(container.querySelectorAll(".cmp-my-experience__description")).toHaveLength(2);
-        expect(screen.getByText("Example Company: Engineer")).toBeInTheDocument();
-        expect(screen.getByText("Second Company: Engineer")).toBeInTheDocument();
-        expect(screen.getByText("Led development.")).toBeInTheDocument();
+        expect(container.querySelectorAll(".cmp-my-experience__description")).toHaveLength(0);
+        expect(screen.queryByText("Shared responsibilities across roles")).not.toBeInTheDocument();
+        expect(screen.queryByText("Led development.")).not.toBeInTheDocument();
         expect(screen.queryByRole("heading", { name: "Engineer" })).not.toBeInTheDocument();
         rerender(<MyExperienceComponent type="admin" />);
-        expect(container.querySelectorAll(".cmp-my-experience__description")).toHaveLength(3);
+        expect(container.querySelectorAll(".cmp-my-experience__description")).toHaveLength(0);
         expect(screen.queryByText("Shared responsibilities across roles")).not.toBeInTheDocument();
         expect(screen.getAllByRole("heading", { name: "Engineer" })).toHaveLength(2);
+    });
+
+    test("orders roles newest first without mutating saved positions and supports an empty role history", () => {
+        const { container, rerender } = render(<MyExperienceComponent />);
+        expect([...container.querySelectorAll(".studio-career__role > p:first-child")].map(role => role.textContent)).toEqual(["Lead Engineer", "Engineer"]);
+        expect(experience.positions[0].role).toBe("Engineer");
+        hooks.experienceList = [{ ...experience, positions: [] }];
+        rerender(<MyExperienceComponent />);
+        expect(screen.getByRole("heading", { name: experience.company })).toBeInTheDocument();
+        expect(container.querySelector(".studio-career__roles")).toBeEmptyDOMElement();
     });
 
     test("supports custom classes for explicit site and admin views", () => {

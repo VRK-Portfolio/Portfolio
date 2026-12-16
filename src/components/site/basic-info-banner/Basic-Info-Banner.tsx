@@ -5,31 +5,31 @@ import { useBasicInfo } from '@/hooks/useBasicInfo';
 import BasicInfoLoading from './BasicInfoLoading';
 import StructuredData from '@/components/site/structured-data/StructuredData';
 import { profileStructuredData } from '@/libs/structured-data';
+import { TransitionLink as Link } from '@/components/site/page-transition/PageTransition';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 const BasicInfoBanner = ({className}: {className?: string}) => {
 
-    const { basicInfo, isBasicInfoLoading } = useBasicInfo();
+    const { basicInfo, isBasicInfoLoading, isBasicInfoError, refetch } = useBasicInfo();
     
     if(isBasicInfoLoading) {
         return <BasicInfoLoading />;
     }
 
     return (
-        <div className={` cmp-basic-info-banner ${className ? className : ''}`}>
+        <section className={`cmp-basic-info-banner studio-hero ${className ?? ''}`} aria-labelledby="hero-heading">
             {basicInfo && <StructuredData data={profileStructuredData(basicInfo)} />}
-            <div className='container'>
-                <Image
-                    className="cmp-basic-info-banner__image"
-                    src={basicInfo?.avatar_url || '/images/basic-info/photo.png'}
-                    alt={basicInfo ? `${basicInfo.name}, frontend engineer` : "Portfolio portrait"}
-                    width={200}
-                    height={200}
-                    loading="eager"
-                    fetchPriority="high"
-                />
-                {basicInfo && <h1 className='cmp-basic-info-banner__title'>{basicInfo.name}</h1>}
-                <p className='cmp-basic-info-banner__bio'>{basicInfo?.bio}</p>
-                <p className='cmp-basic-info-banner__about-me'>{basicInfo?.about_me}</p>
+            <div className="studio-hero__copy">
+                <p className="studio-eyebrow">Frontend engineering & AI</p>
+                <h1 id="hero-heading">{basicInfo?.name ?? "Frontend engineering"}</h1>
+                <p className="studio-hero__intro">{basicInfo?.bio ?? "Web interfaces, frontend architecture, and practical AI."}</p>
+                <div className="studio-actions">
+                    <Link href="/about" className="studio-button">About me <ArrowRight size={18} aria-hidden="true" /></Link>
+                    <Link href="/blogs" className="studio-text-link">Read my writing <ArrowUpRight size={18} aria-hidden="true" /></Link>
+                </div>
+                {isBasicInfoError && <p role="alert">Profile could not be loaded. <button type="button" onClick={() => refetch()}>Retry profile</button></p>}
+                {!isBasicInfoError && !basicInfo && <p role="status">Profile details have not been added yet.</p>}
+                <div className="studio-hero__profile">
                 {basicInfo && (
                     <nav className="cmp-basic-info-banner__social-links" aria-label="Social profiles">
                         <a
@@ -60,8 +60,18 @@ const BasicInfoBanner = ({className}: {className?: string}) => {
                         </a>
                     </nav>
                 )}
+                </div>
             </div>
-        </div>
+            <Image
+                className="cmp-basic-info-banner__image studio-hero__portrait"
+                src={basicInfo?.avatar_url || '/images/basic-info/photo.png'}
+                alt={basicInfo ? `${basicInfo.name}, frontend engineer` : "Portfolio portrait"}
+                width={420}
+                height={490}
+                loading="eager"
+                fetchPriority="high"
+            />
+        </section>
     );
 };
 

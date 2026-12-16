@@ -2,7 +2,7 @@
 
 import { TransitionLink as Link } from "@/components/site/page-transition/PageTransition";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Send, X } from "lucide-react";
+import { ArrowUp, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Button from "@/block/ui/button/Button";
@@ -10,14 +10,8 @@ import Badge from "@/block/ui/badge/Badge";
 import { ChatErrorResponseSchema, ChatResponseSchema, type ChatBlog } from "@/@types/Chat.types";
 import { CHAT_PROVIDER_LABELS, type PublicChatSettings } from "@/@types/ChatSettings.types";
 import "./Footer.css";
+import { siteNavigation } from "@/libs/site-navigation";
 
-const menuItems = [
-    { label: "Home", href: "/#" },
-    { label: "Skills", href: "/#Skills" },
-    { label: "Experience", href: "/#Experience" },
-    { label: "Certifications", href: "/#Certifications" },
-    { label: "Blogs", href: "/#Blogs" },
-];
 const chatUnavailableMessage = "The chatbot is unavailable right now. Please try again. Your question has been kept.";
 
 export default function Footer({ year, chatEnabled = true, modelConfig }: {
@@ -119,20 +113,32 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
     };
 
     return (
-        <footer className="cmp-footer">
-            <div className="container">
-                <div className="cmp-footer__content">
-                    <p className="cmp-footer__copyright">
-                        &copy; {year} Vijay Rameshkumar. All rights reserved.
-                    </p>
+        <footer className="cmp-footer studio-footer">
+            <div className="studio-shell">
+                <div className="studio-footer__top">
+                    <Link href="/" className="studio-footer__brand" aria-label="Vijay Rameshkumar home">
+                        <span className="studio-footer__mark" aria-hidden="true">vr<span>.</span></span>
+                        <span className="studio-footer__identity">
+                            <span>Vijay Rameshkumar</span>
+                            <span>Frontend craft. Thoughtful systems.</span>
+                        </span>
+                    </Link>
                     <nav aria-label="Footer navigation">
+                        <p className="studio-eyebrow">Explore the site</p>
                         <ul className="cmp-footer__menu">
-                            {menuItems.map(({ label, href }) => (
+                            {siteNavigation.map(({ label, href }) => (
                                 <li key={label}><Link href={href}>{label}</Link></li>
                             ))}
                         </ul>
                     </nav>
-                    {chatEnabled && <div className="cmp-footer__chat-slot" ref={launcherSlotRef}>
+                </div>
+                <div className="studio-footer__bottom">
+                    <p className="cmp-footer__copyright">
+                        &copy; {year} Vijay Rameshkumar. All rights reserved.
+                    </p>
+                    <div className="studio-footer__actions">
+                        <a className="studio-footer__back-top" href="#main-content">Back to top <ArrowUp size={14} aria-hidden="true" /></a>
+                        {chatEnabled && <div className="cmp-footer__chat-slot" ref={launcherSlotRef}>
                       <button
                         ref={toggleRef}
                         type="button"
@@ -144,7 +150,8 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                         <MessageCircle className="size-4" aria-hidden="true" />
                         Chat with me
                       </button>
-                    </div>}
+                        </div>}
+                    </div>
                 </div>
                 {chatEnabled && <section
                     id="footer-chat"
@@ -161,7 +168,7 @@ export default function Footer({ year, chatEnabled = true, modelConfig }: {
                             <X className="size-4" aria-hidden="true" />
                         </Button>
                     </div>
-                    <p className="cmp-footer__hint">Ask about my skills, experience, or projects. AI answers may be inaccurate.</p>
+                    <p className="cmp-footer__hint">Ask about my skills, experience, certifications, or writing. AI answers may be inaccurate.</p>
                     <div ref={logRef} className="cmp-footer__messages" role="log" aria-label="Chat messages">
                         {messages.map((message, index) => (
                             <div key={index} className="cmp-footer__exchange">

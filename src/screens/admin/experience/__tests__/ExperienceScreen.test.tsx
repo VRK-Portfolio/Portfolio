@@ -44,10 +44,8 @@ describe("ExperienceScreen", () => {
         const form = within(screen.getByRole("dialog", { name: "Add Experience" }));
         await user.type(form.getByRole("textbox", { name: "Company" }), "Example Company");
         await user.type(form.getByRole("textbox", { name: "Location" }), "Remote");
-        await user.type(form.getByRole("textbox", { name: "Responsibility" }), "Architecture{Enter}");
         await user.type(form.getByRole("textbox", { name: "Role 1" }), "Engineer");
         await user.type(form.getByLabelText("Start Date 1"), "2024-02-29");
-        await user.type(form.getByRole("textbox", { name: "Description 1" }), "Building accessible applications.");
         await user.click(form.getByRole("checkbox", { name: "Current position 1" }));
         await user.click(form.getByRole("button", { name: "Add Experience" }));
 
@@ -76,12 +74,10 @@ describe("ExperienceScreen", () => {
             _id: "507f1f77bcf86cd799439011",
             company: "Example Company",
             location: "Remote",
-            responsibilites: ["Architecture"],
             positions: [{
                 role: "Engineer",
                 startDate: new Date("2024-02-29"),
                 isCurrentPosition: true,
-                description: "Building applications.",
             }],
         }];
         server.use(http.put("*/api/experience/:id", () => (

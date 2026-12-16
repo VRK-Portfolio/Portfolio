@@ -3,6 +3,7 @@ import { BlogsTypeSchema, BlogWriteSchema } from "@/@types/Blogs.types";
 import { SITE_ORIGIN } from "@/libs/site-url";
 import { connectDB } from "@/libs/db";
 import { BlogModel } from "@/models/blogs.model";
+import { siteNavigation } from "@/libs/site-navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .select("slug createdAt updatedAt").sort({ slug: 1 }).lean().exec();
 
     return [
-        { url: new URL("/", SITE_ORIGIN).href },
-        { url: new URL("/blogs", SITE_ORIGIN).href },
+        ...siteNavigation.map(({ href }) => ({ url: new URL(href, SITE_ORIGIN).href })),
         ...blogs.map(record => {
             const blog = sitemapBlogSchema.parse(record);
             return {

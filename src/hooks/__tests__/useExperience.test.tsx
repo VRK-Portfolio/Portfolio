@@ -8,12 +8,10 @@ const experience: ExperienceType = {
     _id: "507f1f77bcf86cd799439011",
     company: "Example Company",
     location: "Remote",
-    responsibilites: ["APIs"],
     positions: [{
         role: "Engineer",
         startDate: new Date("2024-02-29"),
         isCurrentPosition: true,
-        description: "Building applications.",
     }],
 };
 

@@ -51,9 +51,9 @@ export function profileStructuredData(profile: Profile): JsonLd {
     ]);
 }
 
-export function skillsStructuredData(skills: Pick<MySkillsType, "name" | "capabilities">[]): JsonLd {
+export function skillsStructuredData(skills: Pick<MySkillsType, "name">[]): JsonLd {
     return sectionStructuredData("Skills", "My Skills", {
-        knowsAbout: [...new Set(skills.flatMap(skill => [skill.name, ...skill.capabilities]))],
+        knowsAbout: [...new Set(skills.map(skill => skill.name))],
     });
 }
 
@@ -65,7 +65,6 @@ export function experienceStructuredData(experiences: ExperienceType[]): JsonLd 
             startDate: new Date(position.startDate).toISOString().slice(0, 10),
             endDate: position.isCurrentPosition || !position.endDate
                 ? undefined : new Date(position.endDate).toISOString().slice(0, 10),
-            description: position.description,
             memberOf: { "@type": "Organization", name: experience.company },
         }))),
     });

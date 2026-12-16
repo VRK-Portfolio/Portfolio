@@ -1,48 +1,48 @@
 'use client';
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import Input from "@/block/ui/input/Input";
 import type { AuthType } from "@/@types/Auth.types";
-import Button from "@/block/ui/button/Button";
-import Card from "@/block/ui/card/Card";
+import { ArrowRight } from "lucide-react";
 import './login.css';
 import {  useRouter } from "next/navigation";
 
 const LoginComponent = () => {
-    const { register, handleSubmit, formState: { errors } } = useForm<AuthType>();
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<AuthType>();
     const [error, setError] = useState<string | null>(null);
     const router = useRouter();
     
     
     const onSubmit = async (data: AuthType): Promise<void> => {
-        const response = await fetch('/api/auth', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
-
-        if (!response.ok) {
-           setError((await response.json()).error);
-        } else {
+        setError(null);
+        try {
+            const response = await fetch('/api/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) {
+                const body: unknown = await response.json();
+                setError(typeof body === "object" && body !== null && "error" in body && typeof body.error === "string"
+                    ? body.error : "Sign-in could not be completed. Please try again.");
+                return;
+            }
             router.push('/admin/dashboard');
+        } catch {
+            setError("Sign-in could not be completed. Please check your connection and try again.");
         }
     };
     return (
-        <div className="cmp-login">
-            <Card>
-
-                <Card.Heading>
-                    Login
-                </Card.Heading>
-                
-                <Card.Body>
-                {
-                    error && <p className="form-error">{error}</p>
-                }
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <Input register={register('email',
+        <section className="cmp-login" aria-labelledby="login-heading">
+                <p className="studio-eyebrow">Private workspace</p>
+                <h1 id="login-heading">Sign in<span>.</span></h1>
+                <p className="cmp-login__intro">Use your administrator account to continue.</p>
+                {error && <p className="cmp-login__error" role="alert">{error}</p>}
+                <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting}>
+                    <div className="cmp-login__field">
+                    <label htmlFor="login-email">Email</label>
+                    <input id="login-email" type="email" autoComplete="username" inputMode="email"
+                        aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "login-email-error" : undefined}
+                        {...register('email',
                         {
                             required: "Email is required",
                             pattern: {
@@ -50,20 +50,27 @@ const LoginComponent = () => {
                                 message: "Invalid email address"
                             }
                         }
-                    )} error={errors.email?.message} label="Email" placeholder="Enter your email" />
-                    <Input register={register('password', {
+                    )} placeholder="you@example.com" />
+                    {errors.email && <p id="login-email-error" className="cmp-login__error" role="alert">{errors.email.message}</p>}
+                    </div>
+                    <div className="cmp-login__field">
+                    <label htmlFor="login-password">Password</label>
+                    <input id="login-password" type="password" autoComplete="current-password"
+                        aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "login-password-error" : undefined}
+                        {...register('password', {
                         required: "Password is required",
                         minLength: {
                             value: 8,
                             message: "Password must be at least 8 characters long"
                         },
-                    })} error={errors.password?.message} label="Password" placeholder="Enter your password" type="password" />
-                    <Button type="submit">Login</Button>
+                    })} placeholder="Enter your password" />
+                    {errors.password && <p id="login-password-error" className="cmp-login__error" role="alert">{errors.password.message}</p>}
+                    </div>
+                    <button className="studio-button cmp-login__submit" type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? "Signing in\u2026" : "Sign in"} <ArrowRight size={18} aria-hidden="true" />
+                    </button>
                 </form>
-
-            </Card.Body>
-            </Card>
-        </div>
+        </section>
     )
 }
 

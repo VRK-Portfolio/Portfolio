@@ -1,5 +1,5 @@
 import type { ExperienceType, PositionType } from "@/@types/Experience.types";
-import { Badge, Button, Input } from "@/components/admin/ui/AdminUI";
+import { Button, Input } from "@/components/admin/ui/AdminUI";
 import { useCreateExperience, useGetExpericence, useUpdateExperience } from "@/hooks/useExperience";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -23,7 +23,6 @@ const emptyPosition: PositionFormValues = {
     startDate: '',
     endDate: '',
     isCurrentPosition: false,
-    description: '',
 };
 
 const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps) => {
@@ -32,19 +31,16 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
     const { addExperience, isLoading: isAdding } = useCreateExperience();
     const { updateExperience, isLoading: isUpdating } = useUpdateExperience();
     const currentExperience = experienceList.find((experience) => experience._id === experienceId);
-    const [responsibility, setResponsibility] = useState('');
     const [error, setError] = useState<string | null>(null);
     const { register, handleSubmit, reset, control, getValues, setValue, formState: { errors } } = useForm<ExperienceFormValues>({
         defaultValues: {
             company: '',
             location: '',
-            responsibilites: [],
             positions: [{ ...emptyPosition }],
         },
     });
     const { fields, append, remove } = useFieldArray({ control, name: 'positions' });
     const positions = useWatch({ control, name: 'positions' });
-    const responsibilities = useWatch({ control, name: 'responsibilites' });
     const isSaving = isAdding || isUpdating;
 
     useEffect(() => {
@@ -65,25 +61,10 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
             reset({
                 company: '',
                 location: '',
-                responsibilites: [],
                 positions: [{ ...emptyPosition }],
             });
         }
     }, [mode, experienceId, currentExperience, reset]);
-
-    useEffect(() => {
-        register('responsibilites', {
-            validate: (value) => value.length > 0 || 'At least one responsibility is required',
-        });
-    }, [register]);
-
-    const addResponsibility = () => {
-        const value = responsibility.trim();
-        if (value && !getValues('responsibilites').includes(value)) {
-            setValue('responsibilites', [...getValues('responsibilites'), value], { shouldValidate: true });
-            setResponsibility('');
-        }
-    };
 
     const closeModal = () => setModalState({ isOpen: false, mode: 'add', experienceId: null });
 
@@ -138,32 +119,6 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                     {...register('location', { validate: (value) => !!value.trim() || 'Location is required' })}
                     error={errors.location?.message}
                 />
-                <Input
-                    aria-label="Responsibility"
-                    label="Responsibilities"
-                    placeholder="Type and press Enter to add a responsibility..."
-                    value={responsibility}
-                    onChange={(event) => setResponsibility(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                            event.preventDefault();
-                            addResponsibility();
-                        }
-                    }}
-                    error={errors.responsibilites?.message}
-                />
-                <Button variant="secondary" onClick={addResponsibility}>Add Responsibility</Button>
-                <div className="flex flex-wrap gap-2 my-4">
-                    {responsibilities.map((value, index) => (
-                        <Badge key={value} close onClose={() => setValue(
-                            'responsibilites',
-                            getValues('responsibilites').filter((_, itemIndex) => itemIndex !== index),
-                            { shouldValidate: true }
-                        )}>
-                            {value}
-                        </Badge>
-                    ))}
-                </div>
                 {fields.map((field, index) => (
                     <fieldset key={field.id} className="border border-gray-300 rounded-sm p-4 mb-4">
                         <legend className="px-2 font-semibold">Position {index + 1}</legend>
@@ -212,21 +167,6 @@ const AddEditExperience = ({ modalState, setModalState }: AddEditExperienceProps
                                 error={errors.positions?.[index]?.endDate?.message}
                             />
                         )}
-                        <div className={`cmp-input ${errors.positions?.[index]?.description ? 'cmp-input--error' : ''}`}>
-                            <label className="cmp-input__label" htmlFor={`position-description-${field.id}`}>Description</label>
-                            <textarea
-                                id={`position-description-${field.id}`}
-                                aria-label={`Description ${index + 1}`}
-                                className="cmp-input__field"
-                                rows={4}
-                                {...register(`positions.${index}.description`, {
-                                    validate: (value) => !!value.trim() || 'Description is required',
-                                })}
-                            />
-                            {errors.positions?.[index]?.description && (
-                                <p className="cmp-input__error">{errors.positions[index]?.description?.message}</p>
-                            )}
-                        </div>
                         <Button variant="danger" outline disabled={fields.length === 1} onClick={() => remove(index)}>
                             Remove Position {index + 1}
                         </Button>

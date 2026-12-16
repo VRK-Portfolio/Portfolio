@@ -33,7 +33,7 @@ describe("Blogs page", () => {
         expect(screen.queryByRole("status", { name: "Loading blogs" })).not.toBeInTheDocument();
         expect(screen.getAllByRole("article")).toHaveLength(mockBlogListingData.length);
         for (const blog of mockBlogListingData) {
-            expect(screen.getByRole("heading", { name: blog.title })).toBeInTheDocument();
+            expect(screen.getByRole("heading", { name: blog.title, level: 2 })).toBeInTheDocument();
             expect(screen.getByRole("heading", { name: blog.title }).closest("article")?.querySelector("a"))
                 .toHaveAttribute("href", `/blogs/${blog.slug}`);
         }

@@ -5,19 +5,17 @@ const position = {
     role: "Engineer",
     startDate: "2024-02-29",
     isCurrentPosition: true,
-    description: "Building applications.",
 };
 const experience = {
     company: "Example Company",
     location: "Remote",
-    responsibilites: ["Architecture"],
     positions: [position],
 };
 
 describe("Experience model", () => {
     test("declares the company fields and typed position schema", () => {
         expect(Object.keys(ExperienceSchema.paths)).toEqual(expect.arrayContaining([
-            "company", "location", "responsibilites", "positions",
+            "company", "location", "positions",
         ]));
         expect(PositionSchema.path("startDate").instance).toBe("Date");
         expect(PositionSchema.path("endDate").instance).toBe("Date");
@@ -43,12 +41,11 @@ describe("Experience model", () => {
         });
     });
 
-    test("rejects invalid nested dates and missing role descriptions", async () => {
-        const document = new Experience({ ...experience, positions: [{ ...position, startDate: "invalid", description: "" }] });
+    test("rejects invalid nested dates", async () => {
+        const document = new Experience({ ...experience, positions: [{ ...position, startDate: "invalid" }] });
         await expect(document.validate()).rejects.toMatchObject({
             errors: {
                 "positions.0.startDate": expect.anything(),
-                "positions.0.description": expect.anything(),
             },
         });
     });

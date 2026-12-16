@@ -40,9 +40,9 @@ export async function retrievePortfolioKnowledge({
     await connectDB();
     const [basicInfo, skills, certifications, experiences, blogs] = await Promise.all([
         Promise.resolve().then(() => BasicInfoModel.findOne().select("name email phone bio about_me website_url github_url linked_in_url address").lean().exec()),
-        Promise.resolve().then(() => MySkillsModel.find().select("name category capabilities proficiency").sort({ name: 1 }).lean().exec()),
+        Promise.resolve().then(() => MySkillsModel.find().select("name category").sort({ name: 1 }).lean().exec()),
         Promise.resolve().then(() => CertificationModel.find().select("title issuer issueDate expirationDate credentialID credentialURL skillsCoverd").sort({ title: 1 }).lean().exec()),
-        Promise.resolve().then(() => Experience.find().select("company location responsibilites positions").lean().exec()),
+        Promise.resolve().then(() => Experience.find().select("company location positions.role positions.startDate positions.endDate positions.isCurrentPosition").lean().exec()),
         Promise.resolve().then(() => BlogModel.find({ status: "published" }).select("title slug category author createdAt updatedAt skills content")
             .populate<{ skills: ({ name: string } | null)[] }>({ path: "skills", select: "name" })
             .sort({ createdAt: -1, _id: -1 }).lean().exec()),

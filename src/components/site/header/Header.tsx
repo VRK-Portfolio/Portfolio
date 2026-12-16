@@ -1,102 +1,64 @@
 'use client';
 import { TransitionLink as Link } from "@/components/site/page-transition/PageTransition";
 import './Header.css';
-import Button from "@/block/ui/button/Button";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Menu, Moon, Sun, X } from "lucide-react";
-
-const subscribeToTheme = (onChange: () => void) => {
-    const observer = new MutationObserver(onChange);
-    observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-};
-
-const getThemeSnapshot = () => document.documentElement.getAttribute('data-theme') === 'dark';
-const getServerThemeSnapshot = () => false;
+import { useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { siteNavigation } from "@/libs/site-navigation";
+import ThemeToggle from "./ThemeToggle";
 
 const HeaderComponent = ({ className }: { className?: string }) => {
 
     const [isMenuVisible, setIsMenuVisible] = useState(false);
-    const isDarkTheme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
-    useEffect(() => {
-        try {
-            const theme = window.localStorage.getItem('theme');
-            if (theme === 'light' || theme === 'dark') {
-                document.documentElement.setAttribute('data-theme', theme);
-            }
-        } catch {
-            console.warn('Theme preference could not be loaded from localStorage.');
-        }
-    }, []);
+    const menuButton = useRef<HTMLButtonElement>(null);
+    const pathname = usePathname();
 
     const showHideMenu = () => {
         setIsMenuVisible(!isMenuVisible);
     };
-    const changeTheme = () => {
-        const theme = getThemeSnapshot() ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-        try {
-            window.localStorage.setItem('theme', theme);
-        } catch {
-            console.warn('Theme preference could not be saved to localStorage.');
-        }
-    };
     return (
         <>
-            <header className={`cmp-header ${className ? className : ''}`}>
+            <header className={`cmp-header ${className ?? ''}`} onKeyDown={event => {
+                if (event.key === "Escape" && isMenuVisible) {
+                    setIsMenuVisible(false);
+                    menuButton.current?.focus();
+                }
+            }}>
                 <div className="container flex justify-between items-center">
                     <div className="cmp-header__logo">
-                        <Link href="/">
-                            <p>Vijay Rameshkumar</p>
+                        <Link href="/" onClick={() => setIsMenuVisible(false)}>
+                            <span className="cmp-header__monogram" aria-hidden="true">vr<span>.</span></span>
+                            <span className="cmp-header__name">Vijay Rameshkumar</span>
                         </Link>
                     </div>
                     <div className="cmp-header__menu">
-                        <nav className={`cmp-header__nav ${isMenuVisible ? '' : 'hidden'} lg:block`}>
+                        <nav id="primary-navigation" aria-label="Main navigation" className={`cmp-header__nav ${isMenuVisible ? '' : 'hidden'} lg:block`}>
                             <ul>
-                                <li>
-                                    <Link href='/#'>Home</Link>
-                                </li>
-                                <li>
-                                    <Link href='/#Skills'>Skills</Link>
-                                </li>
-                                <li>
-                                    <Link href='/#Experience'>Experience</Link>
-                                </li>
-                                <li>
-                                    <Link href='/#Certifications'>Certifications</Link>
-                                </li>
-                                {/* <li>
-                                    <Link href=''>Works</Link>
-                                </li> */}
-                                <li>
-                                    <Link href='/#Blogs'>Blogs</Link>
-                                </li>
+                                {siteNavigation.map(({ label, href }) => (
+                                    <li key={href}>
+                                        <Link href={href} onClick={() => setIsMenuVisible(false)}
+                                            aria-current={(href === "/" ? pathname === "/" : pathname?.startsWith(href)) ? "page" : undefined}>
+                                            {label}
+                                        </Link>
+                                    </li>
+                                ))}
                             </ul>
                         </nav>
-                        <Button onClick={() => changeTheme()} className="cmp-header__theme" variant="ghost" rounded
-                            aria-label={isDarkTheme ? "Switch to light mode" : "Switch to dark mode"}>
-
-                            {
-                                isDarkTheme ? <Sun className="size-4" /> : <Moon className="size-4" />
-                            }
-
-                        </Button>
+                        <ThemeToggle className="cmp-header__theme" />
                     </div>
-                    <Button className="cmp-header__hamburger lg:hidden" onClick={showHideMenu} variant="ghost">
+                    <button ref={menuButton} type="button" className="cmp-header__hamburger lg:hidden" onClick={showHideMenu}
+                        aria-expanded={isMenuVisible} aria-controls="primary-navigation">
                         {
                             isMenuVisible ? <>
-                                <X className="size-4" />
+                                <X className="size-4" aria-hidden="true" />
                                 <span className="sr-only">Close Menu</span>
                             </> : <>
-                                <Menu className="size-4" />
+                                <Menu className="size-4" aria-hidden="true" />
                                 <span className="sr-only">Open Menu</span>
                             </>
                         }
 
-                    </Button>
+                    </button>
                 </div>
             </header>
         </>

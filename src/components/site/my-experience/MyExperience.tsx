@@ -1,5 +1,4 @@
 import SectionHeading from "@/block/site/section-heading/section-heading"
-import Badge from "@/block/ui/badge/Badge"
 import './experience.css';
 import { useDeleteExperience, useGetExpericence } from "@/hooks/useExperience";
 import { formatDate } from "@/libs/utils";
@@ -11,28 +10,17 @@ import StructuredData from "@/components/site/structured-data/StructuredData";
 import { experienceStructuredData } from "@/libs/structured-data";
 
 
-const normalizeDescription = (description: string) => description.replace(/\s+/g, " ").trim();
-
-const ExperienceDetails = ({ experience, sharedDescriptions }: { experience: ExperienceType; sharedDescriptions?: ReadonlySet<string> }) => {
-    const RoleTitle = sharedDescriptions ? 'p' : 'h4';
+const ExperienceDetails = ({ experience }: { experience: ExperienceType }) => {
     return (
         <li key={experience._id} className="cmp-my-experience__item">
             <h3 className="cmp-my-experience__company">{experience.company}</h3>
             <p className="cmp-my-experience__duration">{formatDate(experience.positions[0].startDate)} - {experience.positions[experience.positions.length - 1].endDate ? formatDate(experience.positions[experience.positions.length - 1].endDate) : 'Present'}</p>
             <p className="cmp-my-experience__location text-sm">{experience.location}</p>
-            <div className="cmp-my-experience__skill-list flex gap-3 my-4 flex-wrap">
-                {experience.responsibilites.map((skill, index) => (
-                    <Badge key={index}>{skill}</Badge>
-                ))}
-            </div>
             {
                 experience.positions.map((position, index) => (
                     <div key={index} className="cmp-my-experience__role-container mb-3">
-                        <RoleTitle className="cmp-my-experience__role text-lg font-bold">{position.role}</RoleTitle>
+                        <h4 className="cmp-my-experience__role text-lg font-bold">{position.role}</h4>
                         <p className="cmp-my-experience__duration">{formatDate(position.startDate)} - {position.endDate ? formatDate(position.endDate) : 'Present'}</p>
-                        {!sharedDescriptions?.has(normalizeDescription(position.description)) && (
-                            <p className="cmp-my-experience__description">{position.description}</p>
-                        )}
                     </div>
                 ))
             }
@@ -58,67 +46,53 @@ export const MyExperienceComponent = ({ className = '', type = 'site', modalOpen
         );
     }
 
-    const descriptionGroups = new Map<string, { description: string; roles: string[] }>();
     if (type === 'site') {
-        for (const experience of experienceList) {
-            for (const position of experience.positions) {
-                const description = normalizeDescription(position.description);
-                if (!description) continue;
-                const group = descriptionGroups.get(description) ?? { description: position.description, roles: [] };
-                group.roles.push(`${experience.company}: ${position.role}`);
-                descriptionGroups.set(description, group);
-            }
-        }
+        return (
+            <section id="Experience" className={`cmp-my-experience studio-career ${className}`}>
+                {experienceList.length > 0 && <StructuredData data={experienceStructuredData(experienceList)} />}
+                <div className="container">
+                    <p className="studio-eyebrow">00 / The path so far</p>
+                    <SectionHeading title="My Experience" subtitle={`${totalExperience}+ years of building for the web.`} />
+                    <ul className="studio-career__list">
+                        {experienceList.map(experience => (
+                            <li className="studio-career__entry" key={experience._id}>
+                                <div className="studio-career__company">
+                                    <h3>{experience.company}</h3>
+                                    <p>{experience.location}</p>
+                                </div>
+                                <div className="studio-career__roles">
+                                    {[...experience.positions].sort((a, b) => b.startDate.getTime() - a.startDate.getTime()).map((position, index) => (
+                                        <div className="studio-career__role" key={position._id ?? index}>
+                                            <p>{position.role}</p>
+                                            <p className="studio-career__dates">
+                                                <time dateTime={position.startDate.toISOString()}>{position.startDate.getUTCFullYear()}</time>
+                                                <span aria-hidden="true"> / </span><span className="sr-only"> to </span>
+                                                {position.endDate ? <time dateTime={position.endDate.toISOString()}>{position.endDate.getUTCFullYear()}</time> : <span className="studio-career__present">Present</span>}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        );
     }
-    const sharedGroups = [...descriptionGroups.entries()].filter(([, group]) => group.roles.length > 1);
-    const sharedDescriptions = new Set(sharedGroups.map(([description]) => description));
 
     return (
-        <>
-            <section id="Experience" className={`cmp-my-experience ${className} ${type === 'admin' ? 'cmp-admin__type' : ''}`}>
-                {type === 'site' && experienceList.length > 0 && <StructuredData data={experienceStructuredData(experienceList)} />}
-                {
-                    type === 'admin' ? (
-                        <>
-                        <div className="container">
-                            <div className="cmp-admin__heading-actions">
-                                <SectionHeading
-                                    title="Admin Experience"
-                                    subtitle="Manage your site effectively"
-                                />
-                                <Button variant="primary" className='cmp-my-skills__add-skill w-40' onClick={() => modalOpen?.()}>Add Experience</Button>
-                            </div>
-                        </div>
-                        </>
-                    ) : (
-                        <>
-                            <div className="container pl-20!">
-                                <SectionHeading
-                                    title="My Experience"
-                                    subtitle={`Full-Stack Developer with <strong>${totalExperience}+ years of expertise</strong> in architecting scalable, efficient systems`}
-                                />
-                            </div>
-                        </>
-                    )
-                }
-                <div className={`container ${type !== 'admin' ? 'pl-20!' : ''}`}>
-                    {sharedGroups.length > 0 && (
-                        <div className="mb-6">
-                            <p className="font-bold mb-3">Shared responsibilities across roles</p>
-                            {sharedGroups.map(([description, group]) => (
-                                <div key={description} className="mb-4">
-                                    <p className="cmp-my-experience__description">{group.description}</p>
-                                    <ul className="mt-2 list-disc pl-5 text-sm">
-                                        {group.roles.map((role, index) => <li key={`${role}-${index}`}>{role}</li>)}
-                                    </ul>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+            <section id="Experience" className={`cmp-my-experience ${className} cmp-admin__type`}>
+                <div className="container">
+                    <div className="cmp-admin__heading-actions">
+                        <SectionHeading title="Admin Experience" subtitle="Manage your site effectively" />
+                        <Button variant="primary" className='cmp-my-skills__add-skill w-40' onClick={() => modalOpen?.()}>Add Experience</Button>
+                    </div>
+                </div>
+                <div className="container">
                     <ul className="cmp-my-experience__list">
                         {
                             experienceList.map((experience) => {
-                                    return type === 'admin' ? ( 
+                                    return (
                                         <Card key={experience._id} className="py-3">
                                             <Card.Body>
                                                 <ExperienceDetails key={experience._id} experience={experience} />
@@ -130,14 +104,11 @@ export const MyExperienceComponent = ({ className = '', type = 'site', modalOpen
                                                 </div>
                                             </Card.Footer>
                                         </Card>
-                                    ) : (
-                                        <ExperienceDetails key={experience._id} experience={experience} sharedDescriptions={sharedDescriptions} />
                                     )
                             })
                         }
                     </ul>
                 </div>
             </section>
-        </>
     )
 }

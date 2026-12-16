@@ -2,6 +2,26 @@ import SectionHeading from "@/block/site/section-heading/section-heading";
 import Card from "@/block/ui/card/Card";
 
 const SkillLoading = ({type}: {type?: 'admin' | 'site'}) => {
+    if (type !== 'admin') {
+        return (
+            <section role="status" aria-label="Loading skills" aria-busy="true" className="cmp-my-skills studio-toolkit">
+                <div className="container">
+                    <p className="studio-eyebrow">01 / The engineering toolkit</p>
+                    <SectionHeading title="My Skills" subtitle="The tools behind the work." />
+                    <div className="studio-skill-groups animate-pulse motion-reduce:animate-none" aria-hidden="true">
+                        {Array.from({ length: 3 }, (_, index) => (
+                            <div className="studio-skill-group" key={index}>
+                                <div className="shimmer h-4 w-28" />
+                                <div className="studio-skill-group__items">
+                                    {Array.from({ length: 4 }, (_, item) => <div className="shimmer h-8 w-3/4" key={item} />)}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+    }
     return (
         <section className={`cmp-my-skills ${type === 'admin' ? 'cmp-admin__type' : ''}`}>
             <div className="container">
@@ -19,11 +39,6 @@ const SkillLoading = ({type}: {type?: 'admin' | 'site'}) => {
                                             <div className='cmp-my-skills__list-item-title shimmer w-25 h-2 mb-1'></div>
                                             <div className='cmp-my-skills__list-item-category w-20 h-2 shimmer'></div>
                                         </div>
-                                    </div>
-                                    <div className='cmp-my-skills__content-capabilities gap-2 inline-flex'>
-                                        {new Array(3).fill(null).map((_, key) => (
-                                            <div key={key} className='shimmer h-4 w-20'></div>
-                                        ))}
                                     </div>
                                 </Card.Body>
                             </Card>

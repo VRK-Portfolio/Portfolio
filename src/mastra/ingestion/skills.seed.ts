@@ -9,10 +9,8 @@ export async function seedSkills() {
         id: String(skill._id),
         context: `Skill: ${skill.name}`,
         text: [
-            `Core capabilities:\n${skill.capabilities.map(value => `- ${value}`).join("\n")}`,
+            `Skill: ${skill.name}`,
             `Category: ${skill.category}`,
-            `Proficiency: ${skill.proficiency}`,
         ].join("\n"),
-        skill: { name: skill.name, capabilities: skill.capabilities },
     })));
 }

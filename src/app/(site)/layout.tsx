@@ -1,5 +1,6 @@
 import "./../styles/globals.css";
 import './../styles/site.css';
+import './../styles/portfolio.css';
 import HeaderComponent from "@/components/site/header/Header";
 import PublicFooter from "@/components/site/footer/PublicFooter";
 import PageTransition from "@/components/site/page-transition/PageTransition";
@@ -14,22 +15,20 @@ export const dynamic = 'force-dynamic';
 const siteMetadataSchema = BasicInfoSchema.pick({
   name: true,
   bio: true,
-  meta_description: true,
   website_url: true,
   avatar_url: true,
-  favicon_url: true,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
   const record = await getPublicProfileRecord();
   if (!record) {
     console.warn("Basic info is not configured; using the default portfolio metadata.");
-    return { title: "Portfolio", icons: { apple: "/apple-touch-icon.png" } };
+    return { title: "Portfolio" };
   }
   const info = siteMetadataSchema.parse(record);
   const metadataBase = new URL(SITE_ORIGIN);
   const title = `${info.name} | Mastra AI & EDS Frontend Engineer`;
-  const description = info.meta_description || info.bio.trim();
+  const description = info.bio.trim();
 
   return {
     metadataBase,
@@ -37,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     authors: [{ name: info.name, url: SITE_ORIGIN }],
     creator: info.name,
-    icons: { icon: info.favicon_url, shortcut: info.favicon_url, apple: "/apple-touch-icon.png" },
     openGraph: {
       type: "website",
       title,
@@ -64,14 +62,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`h-full antialiased`}
+      className="portfolio-document h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">
+      <body className="portfolio-site min-h-full flex flex-col">
+        <a className="studio-skip-link" href="#main-content">Skip to content</a>
         <QueryProvider>
           <HydrationBoundary state={dehydrate(queryClient)}>
           <PageTransition>
           <HeaderComponent />
-          <main className="flex-1">
+          <main id="main-content" tabIndex={-1} className="flex-1">
             {children}
           </main>
           <PublicFooter year={new Date().getFullYear()} />
