@@ -10,7 +10,7 @@ import { BasicInfoSchema } from "@/@types/BasicInfo.types";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { getPublicProfile, getPublicProfileRecord } from "@/libs/public-data";
 import { SITE_ORIGIN } from "@/libs/site-url";
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 const siteMetadataSchema = BasicInfoSchema.pick({
   name: true,

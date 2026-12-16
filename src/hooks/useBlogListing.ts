@@ -4,12 +4,13 @@ import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ParamValue } from "next/dist/server/request/params";
 
-export const useBlogListing = (recent?: ParamValue) => {
+export const useBlogListing = (recent?: ParamValue, includeDrafts = false) => {
     const query = useQuery({
-        queryKey: ["blogListing", recent],
+        queryKey: includeDrafts ? ["blogListing", undefined, "admin"] : ["blogListing", recent],
         queryFn: async () => {
-            const response = await fetch(`/api/blogs`, {
+            const response = await fetch(includeDrafts ? "/api/blogs?scope=admin" : "/api/blogs", {
                 method: "GET",
+                cache: includeDrafts ? "no-store" : "no-cache",
                 ...(recent ? { headers: { "X-Recent": recent.toString() } } : {})
             });
             if (!response.ok) {
@@ -92,7 +93,7 @@ export const useBlogById = (id?: ParamValue) => {
             if (!res.success) {
                 throw new Error(res.error || "Failed to fetch blog detail");
             }
-            return res.data;
+            return BlogListingSchema.parse(res.data);
         }
     });
     return {

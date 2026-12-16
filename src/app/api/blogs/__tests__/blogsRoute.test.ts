@@ -69,6 +69,27 @@ describe("Blog API routes", () => {
             createdAt: "2026-10-31T00:00:00.000Z",
         });
         expect(BlogListingSchema.array().safeParse(body.data).success).toBe(true);
+        expect(response.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
+        expect(response.headers.get("Vary")).toBe("X-Recent");
+    });
+
+    test("keeps drafts out of public lists and limits uncached draft access to authenticated admins", async () => {
+        await BlogModel.create([
+            { ...blog, status: "published" },
+            { ...blog, slug: "private-draft", status: "draft" },
+        ]);
+        const published = await GET(createListingRequest());
+        expect((await published.json()).data.map((item: { slug: string }) => item.slug)).toEqual([blog.slug]);
+        const adminRequest = new Request("http://localhost:3000/api/blogs?scope=admin");
+        const admin = await GET(adminRequest);
+        expect((await admin.json()).data).toHaveLength(2);
+        expect(admin.headers.get("Cache-Control")).toBe("private, no-store");
+        const store = await cookies();
+        vi.spyOn(store, "get").mockReturnValue(undefined);
+        const denied = await GET(adminRequest);
+        expect(denied.status).toBe(401);
+        expect(denied.headers.get("Cache-Control")).toBe("private, no-store");
+        expect((await denied.json()).data).toBeUndefined();
     });
 
     test("returns an empty successful listing when no blogs exist", async () => {
@@ -110,11 +131,12 @@ describe("Blog API routes", () => {
         const response = await GET(createListingRequest());
         expect(response.status).toBe(500);
         expect(await response.json()).toEqual({ success: false, error: "Database unavailable" });
+        expect(response.headers.get("Cache-Control")).toBe("no-store");
     });
 
     test.each([undefined, "", "   "])("returns the full listing for X-Recent=%j", async recent => {
         await BlogModel.insertMany(Array.from({ length: 5 }, (_, index) => ({
-            ...blog, slug: `blog-${index}`,
+            ...blog, slug: `blog-${index}`, status: "published",
         })));
         const response = await GET(createListingRequest(recent));
         expect(response.status).toBe(200);
@@ -125,7 +147,7 @@ describe("Blog API routes", () => {
 
     test("returns at most three recent blogs excluding the trimmed current slug", async () => {
         await BlogModel.insertMany(Array.from({ length: 5 }, (_, index) => ({
-            ...blog, slug: `blog-${index}`, createdAt: `2026-10-0${index + 1}T00:00:00.000Z`,
+            ...blog, slug: `blog-${index}`, status: "published", createdAt: `2026-10-0${index + 1}T00:00:00.000Z`,
         })));
         const response = await GET(createListingRequest(" blog-4 "));
         expect(response.status).toBe(200);

@@ -91,7 +91,7 @@ const Sidebar = ({className = ''}: {className?: string}) => {
     const {certificationCount} = useCertifications();
     const { totalExperience } = useGetExpericence();
 
-    const { blogCount } = useBlogListing();
+    const { blogCount } = useBlogListing(undefined, true);
     const toggleCollapse = () => {
         setCollapsed(!collapsed);
     };

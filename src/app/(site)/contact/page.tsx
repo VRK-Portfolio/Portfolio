@@ -3,11 +3,23 @@ import { ArrowUpRight, Braces, MessageCircle } from "lucide-react";
 import { getPublicProfile } from "@/libs/public-data";
 import { SITE_ORIGIN } from "@/libs/site-url";
 
-export const metadata: Metadata = {
-    title: "Contact",
-    description: "Find my professional profiles on LinkedIn and GitHub.",
-    alternates: { canonical: `${SITE_ORIGIN}/contact` },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const profile = await getPublicProfile();
+    const images = profile ? [{ url: profile.avatar_url, alt: profile.name }] : [];
+    return {
+        title: "Contact",
+        description: "Find my professional profiles on LinkedIn and GitHub.",
+        alternates: { canonical: `${SITE_ORIGIN}/contact` },
+        openGraph: {
+            type: "website", title: "Contact", url: `${SITE_ORIGIN}/contact`, images,
+            description: "Find my professional profiles on LinkedIn and GitHub.",
+        },
+        twitter: {
+            card: "summary", title: "Contact", images,
+            description: "Find my professional profiles on LinkedIn and GitHub.",
+        },
+    };
+}
 
 export default async function ContactPage() {
     const profile = await getPublicProfile();

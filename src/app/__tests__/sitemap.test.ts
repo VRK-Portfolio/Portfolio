@@ -3,7 +3,7 @@ import type { BlogType } from "@/@types/Blogs.types";
 import { BasicInfoModel } from "@/models/basic-info.model";
 import { BlogModel } from "@/models/blogs.model";
 import { basicInfoMock } from "@/mocks/basic-info";
-import sitemap, { dynamic } from "../sitemap";
+import sitemap from "../sitemap";
 
 const blogData = {
     title: "Published article",
@@ -52,7 +52,6 @@ describe("sitemap.xml", () => {
     });
 
     test("reflects publishing, unpublishing, and deletion without rebuilding", async () => {
-        expect(dynamic).toBe("force-dynamic");
         const blog = await BlogModel.create({ ...blogData, status: "draft" });
         expect(await sitemap()).toHaveLength(4);
         await BlogModel.updateOne({ _id: blog._id }, { status: "published" });

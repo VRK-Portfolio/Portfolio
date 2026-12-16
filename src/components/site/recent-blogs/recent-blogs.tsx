@@ -27,7 +27,7 @@ interface RecentBlogsProps {
 }
 
 const RecentBlogsComponent = ({ title = 'Recent Blogs', headingTag = 'h2', maxCount, className, type = 'site', modalOpen, onDelete, isDeleting = false, deletingId, deleteError }: RecentBlogsProps) => {
-    const { blogs, isLoading, isError, error } = useBlogListing();
+    const { blogs, isLoading, isError, error } = useBlogListing(undefined, type === 'admin');
     const filteredBlogs = type === 'admin' ? blogs : blogs?.filter(blog => blog.status === 'published');
     const visibleBlogs = maxCount === undefined ? filteredBlogs : filteredBlogs?.slice(0, maxCount);
     if (isLoading) {

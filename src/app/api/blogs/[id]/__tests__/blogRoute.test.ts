@@ -32,13 +32,24 @@ describe("Blog update and delete API", () => {
             name: "React", icon: "/react.svg", category: "Frontend",
             capabilities: ["Components"], proficiency: "Advanced",
         });
-        await BlogModel.create({ ...blog, skills: [String(skill._id)] });
+        await BlogModel.create({ ...blog, status: "published", skills: [String(skill._id)] });
         const response = await GET(request("GET"), context(blog.slug));
         expect(response.status).toBe(200);
         expect(await response.json()).toMatchObject({
             success: true,
             data: { slug: blog.slug, skills: [{ _id: String(skill._id), name: "React" }] },
         });
+        expect(response.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
+    });
+
+    test("does not cache missing articles or expose a draft through its public slug", async () => {
+        await BlogModel.create({ ...blog, status: "draft" });
+        for (const slug of [blog.slug, "missing-blog"]) {
+            const response = await GET(request("GET"), context(slug));
+            expect(response.status).toBe(404);
+            expect(response.headers.get("Cache-Control")).toBe("no-store");
+            expect(await response.json()).toEqual({ success: false, error: "Blog not found" });
+        }
     });
 
     test("updates all editable fields while preserving identity and creation time", async () => {
@@ -105,6 +116,7 @@ describe("Blog update and delete API", () => {
         expect((await PUT(request("PUT", { ...blog, status: "draft" }), context(String(saved._id)))).status).toBe(200);
         expect(revalidateTag).toHaveBeenCalledExactlyOnceWith("public-blogs", { expire: 0 });
         expect(await getPublishedBlog(blog.slug)).toBeNull();
+        expect((await GET(request("GET"), context(blog.slug))).status).toBe(404);
     });
 
     test.each(["PUT", "DELETE"] as const)("%s requires authentication and exposes database errors", async method => {

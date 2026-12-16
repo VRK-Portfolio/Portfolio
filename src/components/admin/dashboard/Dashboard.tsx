@@ -13,7 +13,7 @@ export default function Dashboard() {
     const skills = useSkills();
     const certifications = useCertifications();
     const experience = useGetExpericence();
-    const blogs = useBlogListing();
+    const blogs = useBlogListing(undefined, true);
     const publishedCount = blogs.blogs?.filter(blog => blog.status === "published").length ?? 0;
     const draftCount = blogs.blogs?.filter(blog => blog.status === "draft").length ?? 0;
     const stats = [
