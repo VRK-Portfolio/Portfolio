@@ -95,6 +95,8 @@ describe("AddEditSkills", () => {
         expect(hooks.createSkill).not.toHaveBeenCalled();
         expect(hooks.updateSkill).not.toHaveBeenCalled();
         expect(setModalState).not.toHaveBeenCalled();
+        expect(screen.getByRole("textbox", { name: "Skill Name" })).toHaveAttribute("aria-invalid", "true");
+        expect(screen.getByRole("textbox", { name: "Skill Name" })).toHaveAccessibleDescription("Skill Name is required");
     });
 
     test("should trim capabilities, prevent duplicates and ignore whitespace-only entries", async () => {

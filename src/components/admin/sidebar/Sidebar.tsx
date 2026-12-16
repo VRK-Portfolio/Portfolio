@@ -1,11 +1,11 @@
 'use client';
 import { useSkills } from "@/hooks/useSkills";
-import { ArrowLeft, ArrowRight, Award, BookOpen, BriefcaseBusiness, Code, FileUser, LayoutDashboard, Library, MessageCircle, Newspaper } from "lucide-react";
-import Badge from "@/block/ui/badge/Badge";
+import { PanelLeftClose, PanelLeftOpen, Award, BookOpen, BriefcaseBusiness, Code, FileUser, LayoutDashboard, Library, MessageCircle, Newspaper } from "lucide-react";
+import { Badge, Button } from "@/components/admin/ui/AdminUI";
 import { useMemo, useState } from "react";
 import { SidebarType } from "../../../@types/Sidebar.types";
 import Link from "next/link";
-import Button from "@/block/ui/button/Button";
+import { usePathname } from "next/navigation";
 import './sidebar.css';
 import {useCertifications} from "@/hooks/useCertifications";
 import { useGetExpericence } from "@/hooks/useExperience";
@@ -18,11 +18,6 @@ const SIDEBAR_MENU: SidebarType[] = [{
             href: "/admin/dashboard",
             icon: LayoutDashboard,
             text: "Dashboard",
-        },
-        {
-            href: "/admin/chat-settings",
-            icon: MessageCircle,
-            text: "Chatbot Settings",
         }
     ]
 }, {
@@ -47,39 +42,50 @@ const SIDEBAR_MENU: SidebarType[] = [{
         },
         {
             href: "/admin/experience",
-            icon: Award,
+            icon: BriefcaseBusiness,
             text: "Experience",
             badge: "Total Exp {{experienceCount}} Yrs"
-        },
-        {
-            href: "/admin/projects",
-            icon: BriefcaseBusiness,
-            text: "Projects & Works",
-            badge: `1 Proj`
         },
         {
             href: "/admin/blogs",
             icon: BookOpen,
             text: "Blog Articles",
             badge: "{{blogCount}} Blogs"
+        }
+    ]
+}, {
+    title: "Configuration",
+    items: [{
+        href: "/admin/chat-settings",
+        icon: MessageCircle,
+        text: "Chatbot Settings",
+    }]
+}, {
+    title: "Planned sections",
+    items: [
+        {
+            href: "/admin/projects",
+            icon: BriefcaseBusiness,
+            text: "Projects & Works",
+            badge: "Coming soon"
         },
         {
             href: "/admin/Whitepapers",
             icon: Newspaper,
             text: "Whitepapers",
-            badge: "8 Papers"
+            badge: "Coming soon"
         },
         {
             href: "/admin/case-studies",
             icon: Library,
             text: "Case Studies",
-            badge: "8 Studies"
+            badge: "Coming soon"
         }
     ]
 }];
 
-const BADGE_CLASSES = ["", "success", "secondary", "danger", "warning", "info"];
 const Sidebar = ({className = ''}: {className?: string}) => {
+    const pathname = usePathname();
     const [collapsed, setCollapsed] = useState<boolean>(false);
     const { skillsCount } = useSkills();
     const {certificationCount} = useCertifications();
@@ -117,27 +123,34 @@ const Sidebar = ({className = ''}: {className?: string}) => {
         <>
             <aside className={`cmp-sidebar ${collapsed ? 'cmp-sidebar--collapse' : ''} ${className}`}>
                 <div className="cmp-sidebar--header">
-                    <span className="cmp-sidebar--header-initials">VRK</span>
-                    <h2 className="cmp-sidebar--header-title">Admin Panel</h2>
+                    <span className="cmp-sidebar--header-title">Navigation</span>
+                    <Button variant="ghost" className="cmp-sidebar--footer-button" size="small" onClick={toggleCollapse} aria-label={collapsed ? "Expand Sidebar" : "Collapse Sidebar"} aria-expanded={!collapsed} aria-controls="admin-navigation">
+                        {collapsed ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
+                    </Button>
                 </div>
-                <nav className="cmp-sidebar--nav">
+                <nav id="admin-navigation" aria-label="Admin navigation" className="cmp-sidebar--nav">
                     <ul>
                         {
                             updateBadge.map((section, index) => (
                                 <li key={index} className="cmp-sidebar--section">
-                                    <p className="cmp-sidebar--section-title">{section.title}</p>
+                                    {section.title !== "MAIN" && <p className="cmp-sidebar--section-title">{section.title}</p>}
                                     <ul>
                                         {section.items.map((item, itemIndex) => (
                                             <li key={itemIndex} className="cmp-sidebar--section-item">
-                                                <Link className="cmp-sidebar--link" href={item?.href}>
+                                                {item.badge === "Coming soon" ? (
+                                                    <span className="cmp-sidebar--link cmp-sidebar--link-disabled" aria-label={`${item.text}: coming soon`} title={`${item.text}: coming soon`}>
+                                                        <span className="cmp-sidebar--link-content"><item.icon className="cmp-sidebar--link-icon" size="20" /><span className="cmp-sidebar--link-text">{item.text}</span></span>
+                                                        <span className="cmp-sidebar--soon">Soon</span>
+                                                    </span>
+                                                ) : <Link className="cmp-sidebar--link" href={item.href} title={collapsed ? item.text : undefined} aria-label={collapsed ? item.text : undefined} aria-current={pathname === item.href ? "page" : undefined}>
                                                     <span className="cmp-sidebar--link-content">
                                                         <item.icon className="cmp-sidebar--link-icon" size="20" />
                                                         <span className="cmp-sidebar--link-text">{item.text}</span>
                                                     </span>
                                                     {
-                                                        item.badge && <Badge className={`cmp-badge cmp-badge--${BADGE_CLASSES[itemIndex]}`}>{item.badge}</Badge>
+                                                        item.badge && <Badge className="cmp-sidebar--badge">{item.badge}</Badge>
                                                     }
-                                                </Link>
+                                                </Link>}
                                             </li>
                                         ))}
                                     </ul>
@@ -147,12 +160,7 @@ const Sidebar = ({className = ''}: {className?: string}) => {
                     </ul>
                 </nav>
                 <div className="cmp-sidebar--footer">
-                    <Button className="cmp-sidebar--footer-button" size="small" onClick={toggleCollapse}>
-                        {
-                            collapsed ? <ArrowRight size="16" /> : <ArrowLeft size="16" />
-                        }
-                        <span className="cmp-sidebar--footer-button-text">{collapsed ? "Expand Sidebar" : "Collapse Sidebar"}</span>
-                    </Button>
+                    <span>Content &amp; settings</span>
                 </div>
             </aside>
         </>

@@ -2,8 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Button from "@/block/ui/button/Button";
-import Card from "@/block/ui/card/Card";
+import { Button, Card, Input } from "@/components/admin/ui/AdminUI";
 import { CHAT_PROVIDER_LABELS, ChatConfigSchema, ChatSettingsResponseSchema, type ChatProvider, type ChatSettingsView } from "@/@types/ChatSettings.types";
 import "@/block/ui/input/input.css";
 
@@ -71,15 +70,11 @@ function SettingsForm({ initial }: { initial: ChatSettingsView }) {
                         {providers.map(provider => <option key={provider.value} value={provider.value}>{CHAT_PROVIDER_LABELS[provider.value]}</option>)}
                     </select>
                 </div>
-                <div className="cmp-input">
-                    <label className="cmp-input__label" htmlFor="chat-model">Model ID</label>
-                    <input id="chat-model" className="cmp-input__field" required maxLength={150} value={config.model}
-                        onChange={event => setConfig({ ...config, model: event.target.value })} />
-                </div>
+                <Input id="chat-model" label="Model ID" required maxLength={150} value={config.model}
+                    onChange={event => setConfig({ ...config, model: event.target.value })} />
                 {config.provider !== "ollama" ? (
                     <div className="cmp-input">
-                        <label className="cmp-input__label" htmlFor="chat-api-key">API key</label>
-                        <input id="chat-api-key" className="cmp-input__field" type="password" autoComplete="new-password"
+                        <Input id="chat-api-key" label="API key" type="password" autoComplete="new-password"
                             required={!hasSavedKey} maxLength={4096} value={apiKey} spellCheck={false}
                             aria-describedby="chat-key-hint"
                             placeholder={hasSavedKey ? "Saved key: ******** (leave blank to keep)" : "Enter provider API key"}
@@ -91,27 +86,23 @@ function SettingsForm({ initial }: { initial: ChatSettingsView }) {
                     </div>
                 ) : <p className="text-sm">Ollama uses the server&apos;s OLLAMA_BASE_URL (default: http://localhost:11434). No API key is needed. Saving removes any previously saved cloud key.</p>}
                 <div className="grid gap-5 sm:grid-cols-2">
-                    <div className="cmp-input">
-                        <label className="cmp-input__label" htmlFor="chat-temperature">Temperature (0-1)</label>
-                        <input id="chat-temperature" className="cmp-input__field" type="number" min={0} max={1} step={0.1} required
-                            value={config.temperature} onChange={event => setConfig({ ...config, temperature: event.target.valueAsNumber })} />
-                    </div>
-                    <div className="cmp-input">
-                        <label className="cmp-input__label" htmlFor="chat-token-limit">Maximum output tokens</label>
-                        <input id="chat-token-limit" className="cmp-input__field" type="number" min={128} max={16384} step={1} required
-                            value={config.maxOutputTokens} onChange={event => setConfig({ ...config, maxOutputTokens: event.target.valueAsNumber })} />
-                    </div>
+                    <Input id="chat-temperature" label="Temperature (0-1)" type="number" min={0} max={1} step={0.1} required
+                        value={config.temperature} onChange={event => setConfig({ ...config, temperature: event.target.valueAsNumber })} />
+                    <Input id="chat-token-limit" label="Maximum output tokens" type="number" min={128} max={16384} step={1} required
+                        value={config.maxOutputTokens} onChange={event => setConfig({ ...config, maxOutputTokens: event.target.valueAsNumber })} />
                 </div>
                 <div className="space-y-2">
                     <h2 className="font-semibold">Chat button visibility</h2>
                     <p>The floating and footer chat button is currently {config.chatEnabled ? "shown" : "hidden"} in this configuration.</p>
-                    <Button type="button" aria-pressed={config.chatEnabled}
+                    <Button type="button" variant="secondary" aria-pressed={config.chatEnabled}
                         onClick={() => { setConfig({ ...config, chatEnabled: !config.chatEnabled }); setNotice(""); }}>
                         {config.chatEnabled ? "Hide chat button" : "Show chat button"}
                     </Button>
                     <p className="text-sm">Save to apply site-wide. Hiding also disables the chat API.</p>
                 </div>
-                <Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : "Save chat settings"}</Button>
+                <div className="admin-form-actions">
+                    <Button type="submit" variant="primary" disabled={isSaving}>{isSaving ? "Saving..." : "Save chat settings"}</Button>
+                </div>
             </fieldset>
             {error && <p role="alert">{error}</p>}
             {notice && <p role="status">{notice}</p>}
@@ -127,13 +118,18 @@ export default function ChatSettings() {
         retry: false,
     });
     return (
-        <Card>
-            <Card.Heading>Chatbot settings</Card.Heading>
+        <section>
+            <header className="admin-page-heading">
+                <div><p className="admin-eyebrow">AI assistant</p><h1>Chatbot settings</h1><p>Fine-tune the assistant that represents your work.</p></div>
+            </header>
+            <Card>
+            <Card.Heading Tag="h2">Assistant configuration</Card.Heading>
             <Card.Body>
                 {query.isPending && <p role="status">Loading chat settings...</p>}
-                {query.isError && <div role="alert"><p>{query.error.message}</p><Button onClick={() => query.refetch()}>Retry</Button></div>}
+                {query.isError && <div role="alert"><p>{query.error.message}</p><Button variant="secondary" onClick={() => query.refetch()}>Retry</Button></div>}
                 {!query.isError && query.data && <SettingsForm initial={query.data} />}
             </Card.Body>
-        </Card>
+            </Card>
+        </section>
     );
 }

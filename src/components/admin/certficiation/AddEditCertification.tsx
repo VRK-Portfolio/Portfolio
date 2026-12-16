@@ -1,7 +1,5 @@
 import { CertificationType } from "@/@types/Certification.types";
-import Badge from "@/block/ui/badge/Badge";
-import Button from "@/block/ui/button/Button";
-import Input from "@/block/ui/input/Input";
+import { Badge, Button, Input } from "@/components/admin/ui/AdminUI";
 import { useAddCertification, useCertifications, useUpdateCertifications } from "@/hooks/useCertifications";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -195,16 +193,15 @@ const AddEditCertification = ({ modalState, setModalState }: AddEditCertificatio
                 label={mode === 'edit' ? 'Update Credential URL (Optional)' : 'Credential URL'} 
             />
 
-            <div className="flex gap-4 mt-4">
+            <div className="admin-form-actions">
                 <Button 
                     type="button" 
-                    outline 
                     variant="secondary" 
                     onClick={() => setModalState({ isOpen: false, mode: 'add', certificationId: null })}
                 >
                     Cancel
                 </Button>
-                <Button type="submit">
+                <Button type="submit" variant="primary">
                     {mode === 'edit' ? 'Update Certification' : 'Submit'}
                 </Button>
             </div>
